@@ -22,8 +22,7 @@ public final class LoreColorExtractor {
      * <p>Strategy:
      * <ol>
      *   <li>If any lore line contains "tier" (case-insensitive), collect non-white colors
-     *       starting at character index {@code indexOf("tier") + 7} (skipping "tier" plus
-     *       the two spaces and separator signal that follow it).</li>
+     *       starting at the first color change that occurs after the word "tier".</li>
      *   <li>Otherwise, fall back to the original behavior: collect non-white colors that
      *       appear after the middle-dot separator (·, U+00B7) on each lore line.</li>
      * </ol>
@@ -45,12 +44,22 @@ public final class LoreColorExtractor {
             if (!lowerLine.contains("tier")) continue;
 
             foundTierLine = true;
-            int startOffset = lowerLine.indexOf("tier") + 7; // 4 ("tier") + 3 (spaces + separator)
+            int tierEnd = lowerLine.indexOf("tier") + 4;
+            int[] refColor = {-1};
+            boolean[] collecting = {false};
 
             line.asOrderedText().accept((index, style, codePoint) -> {
-                if (index < startOffset) return true;
+                if (index < tierEnd) return true;
                 TextColor tc = style.getColor();
-                if (tc != null && tc.getRgb() != WHITE) colors.add(tc.getRgb());
+                int rgb = tc != null ? tc.getRgb() : WHITE;
+                if (refColor[0] == -1) {
+                    refColor[0] = rgb; // capture color immediately after "tier"
+                    return true;
+                }
+                if (!collecting[0]) {
+                    if (rgb != refColor[0]) collecting[0] = true;
+                }
+                if (collecting[0] && rgb != WHITE) colors.add(rgb);
                 return true;
             });
         }
