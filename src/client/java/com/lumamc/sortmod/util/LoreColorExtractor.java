@@ -6,7 +6,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextColor;
 
-import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 public final class LoreColorExtractor {
@@ -20,24 +20,28 @@ public final class LoreColorExtractor {
      * Returns [0xFFFFFF] if no non-white colors are found or lore is absent.
      */
     public static List<Integer> getColors(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return List.of(WHITE);
+        }
+
         LoreComponent lore = stack.get(DataComponentTypes.LORE);
         if (lore == null) {
             return List.of(WHITE);
         }
 
-        List<Integer> colors = new ArrayList<>();
+        LinkedHashSet<Integer> colors = new LinkedHashSet<>();
         for (Text line : lore.lines()) {
             collectColors(line, colors);
         }
 
-        return colors.isEmpty() ? List.of(WHITE) : colors;
+        return colors.isEmpty() ? List.of(WHITE) : List.copyOf(colors);
     }
 
-    private static void collectColors(Text text, List<Integer> colors) {
+    private static void collectColors(Text text, LinkedHashSet<Integer> colors) {
         TextColor textColor = text.getStyle().getColor();
         if (textColor != null) {
             int rgb = textColor.getRgb();
-            if (rgb != WHITE && !colors.contains(rgb)) {
+            if (rgb != WHITE) {
                 colors.add(rgb);
             }
         }
