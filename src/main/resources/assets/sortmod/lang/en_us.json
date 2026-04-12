@@ -16,8 +16,9 @@
   "text.autoconfig.sortmod.option.loreColorHighlight.@Tooltip": "Match the border color to the item's lore text color. Cycles through multiple colors if present.",
   "text.autoconfig.sortmod.option.colorCycleMs": "Color Cycle Speed (ms)",
   "text.autoconfig.sortmod.option.colorCycleMs.@Tooltip": "Milliseconds per color when cycling through multiple lore colors. Default: 1000 (1 second).",
-  "text.autoconfig.sortmod.option.loreColorLine": "Lore Color Line",
-  "text.autoconfig.sortmod.option.loreColorLine.@Tooltip": "Which lore line to extract the border color from (1-indexed). 0 = automatic (tier-based detection). Only used when Lore Color Highlight is enabled.",
-  "text.autoconfig.sortmod.option.loreColorIgnoreText": "Color Detection: Ignore Text",
-  "text.autoconfig.sortmod.option.loreColorIgnoreText.@Tooltip": "In automatic mode, lore lines containing this text are skipped during color detection. Useful to exclude false-positive 'tier' matches. Leave empty to disable."
+  "text.sortmod.debug.title": "Lore Debug",
+  "text.sortmod.debug.category": "Debug",
+  "text.sortmod.debug.open": "Open Lore Debug",
+  "text.sortmod.debug.copy": "Copy to Clipboard",
+  "text.sortmod.debug.back": "Back"
 }
