@@ -1,0 +1,22 @@
+package com.lumamc.sortmod.config;
+
+import me.shedaniel.autoconfig.ConfigData;
+import me.shedaniel.autoconfig.annotation.Config;
+import me.shedaniel.autoconfig.annotation.ConfigEntry;
+
+@Config(name = "sortmod")
+public class SortModConfig implements ConfigData {
+
+    @ConfigEntry.Gui.Tooltip
+    public boolean enabled = true;
+
+    @ConfigEntry.Gui.Tooltip
+    @ConfigEntry.ColorPicker(allowAlpha = true)
+    public int highlightColor = 0x60FFEE00;
+
+    @ConfigEntry.Gui.Tooltip
+    public boolean detectByCustomName = true;
+
+    @ConfigEntry.Gui.Tooltip
+    public boolean detectByCustomData = true;
+}
