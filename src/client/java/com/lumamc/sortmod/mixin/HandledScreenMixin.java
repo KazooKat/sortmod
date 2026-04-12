@@ -29,7 +29,7 @@ public abstract class HandledScreenMixin {
 
         int color;
         if (config.loreColorHighlight) {
-            List<Integer> loreColors = LoreColorExtractor.getColors(slot.getStack());
+            List<Integer> loreColors = LoreColorExtractor.getColors(slot.getStack(), config.loreColorLine, config.loreColorIgnoreText);
             long cycleMs = Math.max(1, config.colorCycleMs);
             int N = loreColors.size();
             long tAbs = System.currentTimeMillis() % ((long) cycleMs * N);
