@@ -11,7 +11,7 @@ public class SortModConfig implements ConfigData {
     public boolean enabled = true;
 
     @ConfigEntry.Gui.Tooltip
-    public int highlightColor = 0x60FFEE00;
+    public int highlightColor = 0x00FFEE00;
 
     @ConfigEntry.Gui.Tooltip
     @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
