@@ -3,7 +3,6 @@ package com.lumamc.sortmod.util;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LoreComponent;
 import net.minecraft.item.ItemStack;
-import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextColor;
 
@@ -19,19 +18,14 @@ public final class LoreColorExtractor {
     /**
      * Returns distinct non-white RGB colors from lore text, in first-seen order.
      *
-     * <p>When {@code manualLine > 0}, uses that specific 1-indexed lore line directly.
+     * <p>Pass 1: if any lore line contains "tier" (case-insensitive), collect
+     * non-white colors after the · separator on that line.
+     * <p>Pass 2: if pass 1 found nothing, fall back to collecting non-white colors
+     * after the · separator on all lore lines.
      *
-     * <p>When {@code manualLine == 0} (auto mode):
-     * <ol>
-     *   <li>If any lore line contains "tier" (case-insensitive) and does not contain
-     *       {@code ignoreText} (when non-empty), collect non-white colors after the
-     *       · separator on that line.</li>
-     *   <li>Otherwise, fall back to collecting non-white colors after the · separator
-     *       on any lore line that does not contain {@code ignoreText}.</li>
-     * </ol>
-     * Returns {@code [0xFFFFFF]} if no non-white colors are found or lore is absent.
+     * <p>Returns {@code [0xFFFFFF]} when no non-white colors are found or lore is absent.
      */
-    public static List<Integer> getColors(ItemStack stack, int manualLine, String ignoreText) {
+    public static List<Integer> getColors(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return List.of(WHITE);
 
         LoreComponent lore = stack.get(DataComponentTypes.LORE);
@@ -40,21 +34,10 @@ public final class LoreColorExtractor {
         List<Text> lines = lore.lines();
         LinkedHashSet<Integer> colors = new LinkedHashSet<>();
 
-        // Manual mode: use the specific 1-indexed lore line
-        if (manualLine > 0) {
-            int idx = manualLine - 1;
-            if (idx >= lines.size()) return List.of(WHITE);
-            collectColorsAfterDot(lines.get(idx), colors);
-            return colors.isEmpty() ? List.of(WHITE) : List.copyOf(colors);
-        }
-
-        // Auto mode — Pass 1: tier-aware, skipping lines that contain ignoreText
+        // Pass 1: tier-aware
         boolean foundTierLine = false;
         for (Text line : lines) {
-            String plain = line.getString();
-            if (!plain.toLowerCase().contains("tier")) continue;
-            if (!ignoreText.isEmpty() && plain.contains(ignoreText)) continue;
-
+            if (!line.getString().toLowerCase().contains("tier")) continue;
             foundTierLine = true;
             collectColorsAfterDot(line, colors);
         }
@@ -63,9 +46,8 @@ public final class LoreColorExtractor {
             return colors.isEmpty() ? List.of(WHITE) : List.copyOf(colors);
         }
 
-        // Auto mode — Pass 2: fallback, skipping lines that contain ignoreText
+        // Pass 2: fallback — all lines
         for (Text line : lines) {
-            if (!ignoreText.isEmpty() && line.getString().contains(ignoreText)) continue;
             collectColorsAfterDot(line, colors);
         }
 
