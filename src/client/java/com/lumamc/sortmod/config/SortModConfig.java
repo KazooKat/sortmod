@@ -24,6 +24,7 @@ public class SortModConfig implements ConfigData {
     public boolean loreColorHighlight = false;
 
     @ConfigEntry.Gui.Tooltip
+    @ConfigEntry.BoundedDiscrete(min = 100, max = 10000)
     public int colorCycleMs = 1000;
 
     public boolean isLoreColorHighlightEnabled() {
