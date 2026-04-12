@@ -7,19 +7,12 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.screen.slot.Slot;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(HandledScreen.class)
 public abstract class HandledScreenMixin {
-
-    @Shadow
-    protected int x;
-
-    @Shadow
-    protected int y;
 
     @Inject(method = "drawSlot", at = @At("RETURN"))
     private void onDrawSlot(DrawContext context, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
@@ -28,8 +21,12 @@ public abstract class HandledScreenMixin {
         }
 
         SortModConfig config = AutoConfig.getConfigHolder(SortModConfig.class).getConfig();
-        int slotX = this.x + slot.x;
-        int slotY = this.y + slot.y;
-        context.fill(slotX, slotY, slotX + 16, slotY + 16, config.highlightColor);
+        int x = slot.x;
+        int y = slot.y;
+        int color = config.highlightColor;
+        context.fill(x,      y,      x + 16, y + 2,  color); // top
+        context.fill(x,      y + 14, x + 16, y + 16, color); // bottom
+        context.fill(x,      y + 2,  x + 2,  y + 14, color); // left
+        context.fill(x + 14, y + 2,  x + 16, y + 14, color); // right
     }
 }
