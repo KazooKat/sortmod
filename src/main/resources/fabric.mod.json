@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "sortmod",
+  "version": "${version}",
+  "name": "SortMod",
+  "description": "Highlights custom Luma MC items with a yellow overlay in container GUIs.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.lumamc.sortmod.client.SortModClient"
+    ],
+    "modmenu": [
+      "com.lumamc.sortmod.client.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "sortmod.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

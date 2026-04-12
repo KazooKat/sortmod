@@ -1,0 +1,11 @@
+{
+  "text.autoconfig.sortmod.title": "SortMod Configuration",
+  "text.autoconfig.sortmod.option.enabled": "Enable Highlight",
+  "text.autoconfig.sortmod.option.enabled.@Tooltip": "Toggle the custom item slot highlight on or off.",
+  "text.autoconfig.sortmod.option.highlightColor": "Highlight Color (ARGB)",
+  "text.autoconfig.sortmod.option.highlightColor.@Tooltip": "Color of the overlay as a 32-bit ARGB integer. Default: 0x60FFEE00.",
+  "text.autoconfig.sortmod.option.detectByCustomName": "Detect by Custom Name",
+  "text.autoconfig.sortmod.option.detectByCustomName.@Tooltip": "Highlight items that have a custom display name (CUSTOM_NAME component).",
+  "text.autoconfig.sortmod.option.detectByCustomData": "Detect by Plugin Data",
+  "text.autoconfig.sortmod.option.detectByCustomData.@Tooltip": "Highlight items with server plugin NBT data (CUSTOM_DATA component)."
+}
