@@ -3,6 +3,7 @@ package com.lumamc.sortmod.util;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LoreComponent;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextColor;
 
@@ -16,8 +17,9 @@ public final class LoreColorExtractor {
     private LoreColorExtractor() {}
 
     /**
-     * Returns distinct non-white RGB colors from the item's lore, in first-seen order.
-     * Returns [0xFFFFFF] if no non-white colors are found or lore is absent.
+     * Returns distinct non-white RGB colors from lore text that appears after the
+     * middle-dot separator (·, U+00B7) on each lore line, in first-seen order.
+     * Returns [0xFFFFFF] if no such colors are found or lore is absent.
      */
     public static List<Integer> getColors(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
@@ -31,22 +33,18 @@ public final class LoreColorExtractor {
 
         LinkedHashSet<Integer> colors = new LinkedHashSet<>();
         for (Text line : lore.lines()) {
-            collectColors(line, colors);
+            boolean[] passed = {false};
+            line.asOrderedText().accept((index, style, codePoint) -> {
+                if (!passed[0]) {
+                    if (codePoint == '\u00B7') passed[0] = true;
+                    return true;
+                }
+                TextColor tc = style.getColor();
+                if (tc != null && tc.getRgb() != WHITE) colors.add(tc.getRgb());
+                return true;
+            });
         }
 
         return colors.isEmpty() ? List.of(WHITE) : List.copyOf(colors);
-    }
-
-    private static void collectColors(Text text, LinkedHashSet<Integer> colors) {
-        TextColor textColor = text.getStyle().getColor();
-        if (textColor != null) {
-            int rgb = textColor.getRgb();
-            if (rgb != WHITE) {
-                colors.add(rgb);
-            }
-        }
-        for (Text sibling : text.getSiblings()) {
-            collectColors(sibling, colors);
-        }
     }
 }

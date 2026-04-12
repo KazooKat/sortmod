@@ -30,8 +30,12 @@ public abstract class HandledScreenMixin {
             List<Integer> loreColors = LoreColorExtractor.getColors(slot.getStack());
             int alpha = config.highlightColor & 0xFF000000;
             long cycleMs = Math.max(1, config.colorCycleMs);
-            int idx = (int) ((System.currentTimeMillis() / cycleMs) % loreColors.size());
-            color = alpha | (loreColors.get(idx) & 0x00FFFFFF);
+            int N = loreColors.size();
+            long tAbs = System.currentTimeMillis() % ((long) cycleMs * N);
+            int idx = (int) (tAbs / cycleMs);
+            float t = (tAbs % cycleMs) / (float) cycleMs;
+            int rgb = lerpRgb(loreColors.get(idx), loreColors.get((idx + 1) % N), t);
+            color = alpha | (rgb & 0x00FFFFFF);
         } else {
             color = config.highlightColor;
         }
@@ -42,5 +46,12 @@ public abstract class HandledScreenMixin {
         context.fill(x,      y + 14, x + 16, y + 16, color); // bottom
         context.fill(x,      y + 2,  x + 2,  y + 14, color); // left
         context.fill(x + 14, y + 2,  x + 16, y + 14, color); // right
+    }
+
+    private static int lerpRgb(int c1, int c2, float t) {
+        int r = (int) (((c1 >> 16) & 0xFF) + t * (((c2 >> 16) & 0xFF) - ((c1 >> 16) & 0xFF)));
+        int g = (int) (((c1 >>  8) & 0xFF) + t * (((c2 >>  8) & 0xFF) - ((c1 >>  8) & 0xFF)));
+        int b = (int) ((c1        & 0xFF)  + t * ((c2        & 0xFF)  - (c1        & 0xFF)));
+        return (r << 16) | (g << 8) | b;
     }
 }
