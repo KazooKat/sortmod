@@ -19,4 +19,14 @@ public class SortModConfig implements ConfigData {
 
     @ConfigEntry.Gui.Tooltip
     public boolean detectByCustomData = true;
+
+    @ConfigEntry.Gui.Tooltip
+    public boolean loreColorHighlight = false;
+
+    @ConfigEntry.Gui.Tooltip
+    public int colorCycleMs = 1000;
+
+    public boolean isLoreColorHighlightEnabled() {
+        return loreColorHighlight;
+    }
 }
