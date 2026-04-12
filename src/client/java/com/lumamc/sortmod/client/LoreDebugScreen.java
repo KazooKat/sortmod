@@ -138,10 +138,10 @@ public class LoreDebugScreen extends Screen {
             }
 
             @Override
-            public void render(DrawContext context, int index, int y, boolean hovered, float tickDelta) {
+            public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
                 context.drawTextWithShadow(
                         MinecraftClient.getInstance().textRenderer,
-                        text, getX() + 4, y + 1, 0xFFFFFF);
+                        text, getX() + 4, getY() + 1, 0xFFFFFF);
             }
         }
     }
