@@ -114,6 +114,8 @@ Accessed at runtime via: `AutoConfig.getConfigHolder(SortModConfig.class).getCon
 
 8. **Mod Menu entrypoint**: The entrypoint key is `"modmenu"` in `fabric.mod.json`. `ModMenuIntegration` implements `com.terraformersmc.modmenu.api.ModMenuApi`.
 
+9. **`drawSlot` signature in 1.21.11**: The method is `drawSlot(DrawContext, Slot, int mouseX, int mouseY)` — two extra `int` parameters were added compared to earlier 1.21.x versions. The mixin inject method **must** include them or Mixin will throw `InvalidInjectionException` on launch with exit code 1.
+
 ---
 
 ## Dependencies (Maven coords)

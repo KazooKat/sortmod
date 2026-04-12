@@ -22,7 +22,7 @@ public abstract class HandledScreenMixin {
     protected int y;
 
     @Inject(method = "drawSlot", at = @At("RETURN"))
-    private void onDrawSlot(DrawContext context, Slot slot, CallbackInfo ci) {
+    private void onDrawSlot(DrawContext context, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
         if (!CustomItemDetector.isCustomItem(slot.getStack())) {
             return;
         }
