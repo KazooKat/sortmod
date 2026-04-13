@@ -1,4 +1,4 @@
-package com.lumamc.sortmod.util;
+package com.lumamc.customitemhighlighter.util;
 
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LoreComponent;

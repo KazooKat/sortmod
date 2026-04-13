@@ -1,6 +1,6 @@
-package com.lumamc.sortmod.util;
+package com.lumamc.customitemhighlighter.util;
 
-import com.lumamc.sortmod.config.SortModConfig;
+import com.lumamc.customitemhighlighter.config.CustomItemHighlighterConfig;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
@@ -15,7 +15,7 @@ public final class CustomItemDetector {
             return false;
         }
 
-        SortModConfig config = AutoConfig.getConfigHolder(SortModConfig.class).getConfig();
+        CustomItemHighlighterConfig config = AutoConfig.getConfigHolder(CustomItemHighlighterConfig.class).getConfig();
 
         if (!config.enabled) {
             return false;

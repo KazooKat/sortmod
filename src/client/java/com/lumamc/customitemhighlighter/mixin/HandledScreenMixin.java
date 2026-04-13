@@ -1,8 +1,8 @@
-package com.lumamc.sortmod.mixin;
+package com.lumamc.customitemhighlighter.mixin;
 
-import com.lumamc.sortmod.config.SortModConfig;
-import com.lumamc.sortmod.util.CustomItemDetector;
-import com.lumamc.sortmod.util.LoreColorExtractor;
+import com.lumamc.customitemhighlighter.config.CustomItemHighlighterConfig;
+import com.lumamc.customitemhighlighter.util.CustomItemDetector;
+import com.lumamc.customitemhighlighter.util.LoreColorExtractor;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
@@ -23,7 +23,7 @@ public abstract class HandledScreenMixin {
             return;
         }
 
-        SortModConfig config = AutoConfig.getConfigHolder(SortModConfig.class).getConfig();
+        CustomItemHighlighterConfig config = AutoConfig.getConfigHolder(CustomItemHighlighterConfig.class).getConfig();
 
         int alpha = Math.round(config.borderAlpha / 100.0f * 255) << 24;
 

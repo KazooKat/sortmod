@@ -9,4 +9,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'sortmod'
+rootProject.name = 'custom-item-highlighter'

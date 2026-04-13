@@ -1,4 +1,4 @@
-package com.lumamc.sortmod.client;
+package com.lumamc.customitemhighlighter.client;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -21,7 +21,7 @@ public class LoreDebugScreen extends Screen {
     private final Screen parent;
 
     public LoreDebugScreen(Screen parent) {
-        super(Text.translatable("text.sortmod.debug.title"));
+        super(Text.translatable("text.custom-item-highlighter.debug.title"));
         this.parent = parent;
     }
 
@@ -36,14 +36,14 @@ public class LoreDebugScreen extends Screen {
 
         // Back — bottom left
         this.addDrawableChild(ButtonWidget.builder(
-                Text.translatable("text.sortmod.debug.back"),
+                Text.translatable("text.custom-item-highlighter.debug.back"),
                 btn -> this.client.setScreen(parent))
             .dimensions(this.width / 2 - 155, this.height - 28, 150, 20)
             .build());
 
         // Copy — bottom right
         this.addDrawableChild(ButtonWidget.builder(
-                Text.translatable("text.sortmod.debug.copy"),
+                Text.translatable("text.custom-item-highlighter.debug.copy"),
                 btn -> this.client.keyboard.setClipboard(
                         String.join("\n", buildLoreLines())))
             .dimensions(this.width / 2 + 5, this.height - 28, 150, 20)

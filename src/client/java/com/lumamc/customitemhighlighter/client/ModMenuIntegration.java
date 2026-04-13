@@ -1,6 +1,6 @@
-package com.lumamc.sortmod.client;
+package com.lumamc.customitemhighlighter.client;
 
-import com.lumamc.sortmod.config.SortModConfig;
+import com.lumamc.customitemhighlighter.config.CustomItemHighlighterConfig;
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
 import me.shedaniel.autoconfig.AutoConfig;
@@ -27,12 +27,12 @@ public class ModMenuIntegration implements ModMenuApi {
     @Override
     public ConfigScreenFactory<?> getModConfigScreenFactory() {
         return parent -> {
-            SortModConfig cfg = AutoConfig.getConfigHolder(SortModConfig.class).getConfig();
+            CustomItemHighlighterConfig cfg = AutoConfig.getConfigHolder(CustomItemHighlighterConfig.class).getConfig();
 
             ConfigBuilder builder = ConfigBuilder.create()
                     .setParentScreen(parent)
-                    .setTitle(Text.translatable("text.autoconfig.sortmod.title"))
-                    .setSavingRunnable(() -> AutoConfig.getConfigHolder(SortModConfig.class).save());
+                    .setTitle(Text.translatable("text.autoconfig.custom-item-highlighter.title"))
+                    .setSavingRunnable(() -> AutoConfig.getConfigHolder(CustomItemHighlighterConfig.class).save());
 
             ConfigEntryBuilder eb = builder.entryBuilder();
 
@@ -40,33 +40,33 @@ public class ModMenuIntegration implements ModMenuApi {
             ConfigCategory general = builder.getOrCreateCategory(Text.literal("General"));
 
             general.addEntry(eb.startBooleanToggle(
-                            Text.translatable("text.autoconfig.sortmod.option.enabled"), cfg.enabled)
+                            Text.translatable("text.autoconfig.custom-item-highlighter.option.enabled"), cfg.enabled)
                     .setDefaultValue(true)
-                    .setTooltip(Text.translatable("text.autoconfig.sortmod.option.enabled.@Tooltip"))
+                    .setTooltip(Text.translatable("text.autoconfig.custom-item-highlighter.option.enabled.@Tooltip"))
                     .setSaveConsumer(v -> cfg.enabled = v)
                     .build());
 
             general.addEntry(eb.startColorField(
-                            Text.translatable("text.autoconfig.sortmod.option.highlightColor"),
+                            Text.translatable("text.autoconfig.custom-item-highlighter.option.highlightColor"),
                             cfg.highlightColor & 0x00FFFFFF)
                     .setDefaultValue(0x00FFEE00)
-                    .setTooltip(Text.translatable("text.autoconfig.sortmod.option.highlightColor.@Tooltip"))
+                    .setTooltip(Text.translatable("text.autoconfig.custom-item-highlighter.option.highlightColor.@Tooltip"))
                     .setSaveConsumer(v -> cfg.highlightColor = v & 0x00FFFFFF)
                     .build());
 
             general.addEntry(eb.startIntSlider(
-                            Text.translatable("text.autoconfig.sortmod.option.borderAlpha"),
+                            Text.translatable("text.autoconfig.custom-item-highlighter.option.borderAlpha"),
                             cfg.borderAlpha, 0, 100)
                     .setDefaultValue(38)
-                    .setTooltip(Text.translatable("text.autoconfig.sortmod.option.borderAlpha.@Tooltip"))
+                    .setTooltip(Text.translatable("text.autoconfig.custom-item-highlighter.option.borderAlpha.@Tooltip"))
                     .setSaveConsumer(v -> cfg.borderAlpha = v)
                     .build());
 
             general.addEntry(eb.startIntSlider(
-                            Text.translatable("text.autoconfig.sortmod.option.borderThickness"),
+                            Text.translatable("text.autoconfig.custom-item-highlighter.option.borderThickness"),
                             cfg.borderThickness, 1, 16)
                     .setDefaultValue(2)
-                    .setTooltip(Text.translatable("text.autoconfig.sortmod.option.borderThickness.@Tooltip"))
+                    .setTooltip(Text.translatable("text.autoconfig.custom-item-highlighter.option.borderThickness.@Tooltip"))
                     .setSaveConsumer(v -> cfg.borderThickness = v)
                     .build());
 
@@ -74,20 +74,20 @@ public class ModMenuIntegration implements ModMenuApi {
             ConfigCategory detection = builder.getOrCreateCategory(Text.literal("Detection"));
 
             detection.addEntry(eb.startBooleanToggle(
-                            Text.translatable("text.autoconfig.sortmod.option.detectByCustomName"),
+                            Text.translatable("text.autoconfig.custom-item-highlighter.option.detectByCustomName"),
                             cfg.detectByCustomName)
                     .setDefaultValue(true)
                     .setTooltip(Text.translatable(
-                            "text.autoconfig.sortmod.option.detectByCustomName.@Tooltip"))
+                            "text.autoconfig.custom-item-highlighter.option.detectByCustomName.@Tooltip"))
                     .setSaveConsumer(v -> cfg.detectByCustomName = v)
                     .build());
 
             detection.addEntry(eb.startBooleanToggle(
-                            Text.translatable("text.autoconfig.sortmod.option.detectByCustomData"),
+                            Text.translatable("text.autoconfig.custom-item-highlighter.option.detectByCustomData"),
                             cfg.detectByCustomData)
                     .setDefaultValue(true)
                     .setTooltip(Text.translatable(
-                            "text.autoconfig.sortmod.option.detectByCustomData.@Tooltip"))
+                            "text.autoconfig.custom-item-highlighter.option.detectByCustomData.@Tooltip"))
                     .setSaveConsumer(v -> cfg.detectByCustomData = v)
                     .build());
 
@@ -95,38 +95,38 @@ public class ModMenuIntegration implements ModMenuApi {
             ConfigCategory highlight = builder.getOrCreateCategory(Text.literal("Highlight"));
 
             highlight.addEntry(eb.startBooleanToggle(
-                            Text.translatable("text.autoconfig.sortmod.option.loreColorHighlight"),
+                            Text.translatable("text.autoconfig.custom-item-highlighter.option.loreColorHighlight"),
                             cfg.loreColorHighlight)
                     .setDefaultValue(false)
                     .setTooltip(Text.translatable(
-                            "text.autoconfig.sortmod.option.loreColorHighlight.@Tooltip"))
+                            "text.autoconfig.custom-item-highlighter.option.loreColorHighlight.@Tooltip"))
                     .setSaveConsumer(v -> cfg.loreColorHighlight = v)
                     .build());
 
             highlight.addEntry(eb.startIntSlider(
-                            Text.translatable("text.autoconfig.sortmod.option.colorCycleMs"),
+                            Text.translatable("text.autoconfig.custom-item-highlighter.option.colorCycleMs"),
                             cfg.colorCycleMs, 100, 10000)
                     .setDefaultValue(1000)
                     .setTooltip(Text.translatable(
-                            "text.autoconfig.sortmod.option.colorCycleMs.@Tooltip"))
+                            "text.autoconfig.custom-item-highlighter.option.colorCycleMs.@Tooltip"))
                     .setSaveConsumer(v -> cfg.colorCycleMs = v)
                     .build());
 
             // ── Debug ────────────────────────────────────────────────────────
             ConfigCategory debug = builder.getOrCreateCategory(
-                    Text.translatable("text.sortmod.debug.category"));
+                    Text.translatable("text.custom-item-highlighter.debug.category"));
 
             // Forward-reference holder: builder.build() creates the screen after all entries
             // are added. The lambda captures the holder and reads it at click time.
             Screen[] screenHolder = new Screen[1];
 
             debug.addEntry(new ActionButtonEntry(
-                    Text.translatable("text.sortmod.debug.open"),
+                    Text.translatable("text.custom-item-highlighter.debug.open"),
                     btn -> MinecraftClient.getInstance().setScreen(
                             new LoreDebugScreen(screenHolder[0]))));
 
             debug.addEntry(new ActionButtonEntry(
-                    Text.translatable("text.sortmod.debug.copy"),
+                    Text.translatable("text.custom-item-highlighter.debug.copy"),
                     btn -> MinecraftClient.getInstance().keyboard.setClipboard(
                             String.join("\n", LoreDebugScreen.buildLoreLines()))));
 

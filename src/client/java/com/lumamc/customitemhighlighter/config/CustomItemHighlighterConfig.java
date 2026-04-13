@@ -1,11 +1,11 @@
-package com.lumamc.sortmod.config;
+package com.lumamc.customitemhighlighter.config;
 
 import me.shedaniel.autoconfig.ConfigData;
 import me.shedaniel.autoconfig.annotation.Config;
 import me.shedaniel.autoconfig.annotation.ConfigEntry;
 
-@Config(name = "sortmod")
-public class SortModConfig implements ConfigData {
+@Config(name = "custom-item-highlighter")
+public class CustomItemHighlighterConfig implements ConfigData {
 
     @ConfigEntry.Gui.Tooltip
     public boolean enabled = true;

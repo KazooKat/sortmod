@@ -1,4 +1,4 @@
-# CLAUDE.md — SortMod
+# CLAUDE.md — Custom Item Highlighter
 
 Client-side Fabric mod for Minecraft 1.21.11. Highlights custom Luma MC server items with a semi-transparent yellow overlay whenever a container GUI is open.
 
@@ -7,12 +7,12 @@ Client-side Fabric mod for Minecraft 1.21.11. Highlights custom Luma MC server i
 ## Build Commands
 
 ```bash
-./gradlew build          # produces build/libs/sortmod-1.0.0.jar
+./gradlew build          # produces build/libs/custom-item-highlighter-1.0.0.jar
 ./gradlew runClient      # launches dev Minecraft client
 ./gradlew clean build    # full clean rebuild
 ```
 
-Build output: `build/libs/sortmod-1.0.0.jar` (~991 KB, Cloth Config bundled inside)
+Build output: `build/libs/custom-item-highlighter-1.0.0.jar` (~991 KB, Cloth Config bundled inside)
 
 ---
 
@@ -40,19 +40,19 @@ Build output: `build/libs/sortmod-1.0.0.jar` (~991 KB, Cloth Config bundled insi
 ```
 src/
 ├── main/resources/
-│   ├── fabric.mod.json                  # mod metadata, entrypoints, mixin config ref
-│   ├── sortmod.client.mixins.json       # mixin config — "client" array, defaultRequire=1
-│   └── assets/sortmod/lang/en_us.json  # AutoConfig i18n keys
-└── client/java/com/lumamc/sortmod/
+│   ├── fabric.mod.json                                    # mod metadata, entrypoints, mixin config ref
+│   ├── custom-item-highlighter.client.mixins.json        # mixin config — "client" array, defaultRequire=1
+│   └── assets/custom-item-highlighter/lang/en_us.json   # AutoConfig i18n keys
+└── client/java/com/lumamc/customitemhighlighter/
     ├── client/
-    │   ├── SortModClient.java           # ClientModInitializer — registers AutoConfig
-    │   └── ModMenuIntegration.java      # ModMenuApi — exposes config screen
+    │   ├── CustomItemHighlighterClient.java   # ClientModInitializer — registers AutoConfig
+    │   └── ModMenuIntegration.java            # ModMenuApi — exposes config screen
     ├── config/
-    │   └── SortModConfig.java           # Cloth Config AutoConfig data class
+    │   └── CustomItemHighlighterConfig.java   # Cloth Config AutoConfig data class
     ├── mixin/
-    │   └── HandledScreenMixin.java      # injects into HandledScreen.drawSlot
+    │   └── HandledScreenMixin.java            # injects into HandledScreen.drawSlot
     └── util/
-        └── CustomItemDetector.java      # item detection logic
+        └── CustomItemDetector.java            # item detection logic
 ```
 
 There is **no `src/main/java/`** — this is a pure client mod and all code lives in `src/client/java/`.
@@ -78,10 +78,10 @@ Both checks use Minecraft 1.20.5+ **DataComponent API** (`net.minecraft.componen
 - Target: `net.minecraft.client.gui.screen.ingame.HandledScreen`
 - Method: `drawSlot(DrawContext, Slot)` — injected at `@At("RETURN")`
 - Drawing at RETURN means the overlay renders **on top of** the item sprite, count, and cooldown
-- Color is read from `SortModConfig.highlightColor` (ARGB int, default `0x60FFEE00`)
+- Color is read from `CustomItemHighlighterConfig.highlightColor` (ARGB int, default `0x60FFEE00`)
 - `@Shadow protected int x` / `@Shadow protected int y` — `HandledScreen`'s own fields for the screen's top-left corner; slot absolute position is `this.x + slot.x`, `this.y + slot.y`
 
-### Config (`SortModConfig.java`)
+### Config (`CustomItemHighlighterConfig.java`)
 Cloth Config AutoConfig. Fields:
 
 | Field | Type | Default | Description |
@@ -91,8 +91,8 @@ Cloth Config AutoConfig. Fields:
 | `detectByCustomName` | boolean | `true` | Check CUSTOM_NAME component |
 | `detectByCustomData` | boolean | `true` | Check CUSTOM_DATA component |
 
-Config file location: `.minecraft/config/sortmod.json`
-Accessed at runtime via: `AutoConfig.getConfigHolder(SortModConfig.class).getConfig()`
+Config file location: `.minecraft/config/custom-item-highlighter.json`
+Accessed at runtime via: `AutoConfig.getConfigHolder(CustomItemHighlighterConfig.class).getConfig()`
 
 ---
 
@@ -106,7 +106,7 @@ Accessed at runtime via: `AutoConfig.getConfigHolder(SortModConfig.class).getCon
 
 4. **`@ColorPicker(allowAlpha = true)` is required** — without `allowAlpha`, Cloth Config strips the alpha byte and the overlay becomes opaque, covering items entirely.
 
-5. **AutoConfig tooltip lang key format**: `text.autoconfig.sortmod.option.<fieldName>.@Tooltip` — the `@Tooltip` suffix is literal.
+5. **AutoConfig tooltip lang key format**: `text.autoconfig.custom-item-highlighter.option.<fieldName>.@Tooltip` — the `@Tooltip` suffix is literal.
 
 6. **Cloth Config API**: Use `AutoConfigClient.getConfigScreen(...)` (not the deprecated `AutoConfig.getConfigScreen(...)`). The import is `me.shedaniel.autoconfig.AutoConfigClient`.
 
@@ -137,7 +137,7 @@ Maven repos needed:
 ## Adding New Detection Methods
 
 To add a new way to identify custom items, edit `CustomItemDetector.java`:
-1. Add a `boolean` field to `SortModConfig` with `@ConfigEntry.Gui.Tooltip`
+1. Add a `boolean` field to `CustomItemHighlighterConfig` with `@ConfigEntry.Gui.Tooltip`
 2. Add the corresponding lang keys to `en_us.json` (follow the existing `@Tooltip` key pattern)
 3. Add the check in `CustomItemDetector.isCustomItem()` gated on the new config field
 
