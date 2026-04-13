@@ -16,53 +16,68 @@ public final class LoreColorExtractor {
     private LoreColorExtractor() {}
 
     /**
-     * Returns distinct non-white RGB colors from lore text, in first-seen order.
+     * Returns distinct non-white RGB colors for highlight purposes, in first-seen order.
      *
-     * <p>Pass 1: if any lore line contains "tier" (case-insensitive), collect
-     * non-white colors after the · separator on that line.
-     * <p>Pass 2: if pass 1 found nothing, fall back to collecting non-white colors
-     * after the · separator on all lore lines.
+     * <p>If the second-to-last lore line contains "tier" (case-insensitive), collects
+     * non-white colors from the alphanumeric characters on that line after stripping
+     * the word "tier", spaces, and non-alphanumeric symbols.
      *
-     * <p>Returns {@code [0xFFFFFF]} when no non-white colors are found or lore is absent.
+     * <p>Falls back to the first non-white color in the item's display name.
+     *
+     * <p>Returns {@code [0xFFFFFF]} when no non-white colors are found.
      */
     public static List<Integer> getColors(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return List.of(WHITE);
 
         LoreComponent lore = stack.get(DataComponentTypes.LORE);
-        if (lore == null) return List.of(WHITE);
-
-        List<Text> lines = lore.lines();
-        LinkedHashSet<Integer> colors = new LinkedHashSet<>();
-
-        // Pass 1: tier-aware
-        boolean foundTierLine = false;
-        for (Text line : lines) {
-            if (!line.getString().toLowerCase().contains("tier")) continue;
-            foundTierLine = true;
-            collectColorsAfterDot(line, colors);
+        if (lore != null) {
+            List<Text> lines = lore.lines();
+            if (lines.size() >= 2) {
+                Text tierLine = lines.get(lines.size() - 2);
+                if (tierLine.getString().toLowerCase().contains("tier")) {
+                    LinkedHashSet<Integer> colors = new LinkedHashSet<>();
+                    collectColorsStrippingTier(tierLine, colors);
+                    if (!colors.isEmpty()) return List.copyOf(colors);
+                }
+            }
         }
 
-        if (foundTierLine) {
-            return colors.isEmpty() ? List.of(WHITE) : List.copyOf(colors);
-        }
-
-        // Pass 2: fallback — all lines
-        for (Text line : lines) {
-            collectColorsAfterDot(line, colors);
-        }
-
-        return colors.isEmpty() ? List.of(WHITE) : List.copyOf(colors);
+        // Fallback: first color from item display name
+        LinkedHashSet<Integer> nameColors = new LinkedHashSet<>();
+        collectFirstNameColor(stack.getName(), nameColors);
+        return nameColors.isEmpty() ? List.of(WHITE) : List.copyOf(nameColors);
     }
 
-    private static void collectColorsAfterDot(Text line, LinkedHashSet<Integer> colors) {
-        boolean[] passed = {false};
+    private static void collectColorsStrippingTier(Text line, LinkedHashSet<Integer> colors) {
+        String raw = line.getString();
+        String lower = raw.toLowerCase();
+        boolean[] skip = new boolean[raw.length()];
+
+        // Mark all "tier" occurrences as positions to skip
+        int i = lower.indexOf("tier");
+        while (i >= 0) {
+            for (int j = i; j < i + 4 && j < skip.length; j++) skip[j] = true;
+            i = lower.indexOf("tier", i + 4);
+        }
+
+        int[] pos = {0};
         line.asOrderedText().accept((index, style, codePoint) -> {
-            if (!passed[0]) {
-                if (codePoint == '\u00B7') passed[0] = true;
-                return true;
-            }
+            int p = pos[0]++;
+            if (p < skip.length && skip[p]) return true;        // part of "tier"
+            if (!Character.isLetterOrDigit(codePoint)) return true; // space / symbol
             TextColor tc = style.getColor();
             if (tc != null && tc.getRgb() != WHITE) colors.add(tc.getRgb());
+            return true;
+        });
+    }
+
+    private static void collectFirstNameColor(Text name, LinkedHashSet<Integer> colors) {
+        name.asOrderedText().accept((index, style, codePoint) -> {
+            TextColor tc = style.getColor();
+            if (tc != null && tc.getRgb() != WHITE) {
+                colors.add(tc.getRgb());
+                return false; // stop after first color
+            }
             return true;
         });
     }
