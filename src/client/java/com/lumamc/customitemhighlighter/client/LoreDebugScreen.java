@@ -1,16 +1,15 @@
 package com.lumamc.customitemhighlighter.client;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.EntryListWidget;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.LoreComponent;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.text.TextColor;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -21,40 +20,39 @@ public class LoreDebugScreen extends Screen {
     private final Screen parent;
 
     public LoreDebugScreen(Screen parent) {
-        super(Text.translatable("text.custom-item-highlighter.debug.title"));
+        super(Component.translatable("text.custom-item-highlighter.debug.title"));
         this.parent = parent;
     }
 
     @Override
     protected void init() {
         LoreListWidget listWidget = new LoreListWidget(
-                this.client, this.width, this.height - 64, 32, 11);
+                this.minecraft, this.width, this.height - 64, 32, 11);
         for (String line : buildLoreLines()) {
             listWidget.addLine(new LoreListWidget.LoreEntry(line));
         }
-        this.addDrawableChild(listWidget);
+        this.addRenderableWidget(listWidget);
 
         // Back — bottom left
-        this.addDrawableChild(ButtonWidget.builder(
-                Text.translatable("text.custom-item-highlighter.debug.back"),
-                btn -> this.client.setScreen(parent))
-            .dimensions(this.width / 2 - 155, this.height - 28, 150, 20)
+        this.addRenderableWidget(Button.builder(
+                Component.translatable("text.custom-item-highlighter.debug.back"),
+                btn -> this.minecraft.setScreen(parent))
+            .bounds(this.width / 2 - 155, this.height - 28, 150, 20)
             .build());
 
         // Copy — bottom right
-        this.addDrawableChild(ButtonWidget.builder(
-                Text.translatable("text.custom-item-highlighter.debug.copy"),
-                btn -> this.client.keyboard.setClipboard(
+        this.addRenderableWidget(Button.builder(
+                Component.translatable("text.custom-item-highlighter.debug.copy"),
+                btn -> this.minecraft.keyboardHandler.setClipboard(
                         String.join("\n", buildLoreLines())))
-            .dimensions(this.width / 2 + 5, this.height - 28, 150, 20)
+            .bounds(this.width / 2 + 5, this.height - 28, 150, 20)
             .build());
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(
-                this.textRenderer, this.title, this.width / 2, 12, 0xFFFFFF);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+        guiGraphics.centeredText(this.font, this.title, this.width / 2, 12, 0xFFFFFF);
     }
 
     /**
@@ -67,28 +65,28 @@ public class LoreDebugScreen extends Screen {
      *     (no lore)
      */
     static List<String> buildLoreLines() {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return List.of("(no player)");
 
         List<String> result = new ArrayList<>();
         var inventory = mc.player.getInventory();
-        for (int i = 0; i < inventory.size(); i++) {
-            ItemStack stack = inventory.getStack(i);
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
             if (stack.isEmpty()) continue;
 
-            result.add("[" + stack.getName().getString() + "]");
+            result.add("[" + stack.getHoverName().getString() + "]");
 
-            LoreComponent loreComp = stack.get(DataComponentTypes.LORE);
+            ItemLore loreComp = stack.get(DataComponents.LORE);
             if (loreComp == null || loreComp.lines().isEmpty()) {
                 result.add("  (no lore)");
             } else {
                 int lineIdx = 1;
-                for (Text loreLine : loreComp.lines()) {
+                for (Component loreLine : loreComp.lines()) {
                     // Collect every distinct color on this line (all characters, no filtering)
                     LinkedHashSet<Integer> lineColors = new LinkedHashSet<>();
-                    loreLine.asOrderedText().accept((index, style, codePoint) -> {
+                    loreLine.getVisualOrderText().accept((index, style, codePoint) -> {
                         TextColor tc = style.getColor();
-                        if (tc != null) lineColors.add(tc.getRgb());
+                        if (tc != null) lineColors.add(tc.getValue());
                         return true;
                     });
 
@@ -115,22 +113,17 @@ public class LoreDebugScreen extends Screen {
 
     // Scrollable text list ---------------------------------------------------
 
-    static class LoreListWidget extends EntryListWidget<LoreListWidget.LoreEntry> {
+    static class LoreListWidget extends ObjectSelectionList<LoreListWidget.LoreEntry> {
 
-        LoreListWidget(MinecraftClient client, int width, int height, int y, int itemHeight) {
-            super(client, width, height, y, itemHeight);
+        LoreListWidget(Minecraft minecraft, int width, int height, int y, int itemHeight) {
+            super(minecraft, width, height, y, itemHeight);
         }
 
         void addLine(LoreEntry entry) {
             this.addEntry(entry);
         }
 
-        @Override
-        public void appendClickableNarrations(NarrationMessageBuilder builder) {
-            // no narration needed for this debug list
-        }
-
-        static class LoreEntry extends EntryListWidget.Entry<LoreEntry> {
+        static class LoreEntry extends ObjectSelectionList.Entry<LoreEntry> {
             private final String text;
 
             LoreEntry(String text) {
@@ -138,10 +131,16 @@ public class LoreDebugScreen extends Screen {
             }
 
             @Override
-            public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-                context.drawTextWithShadow(
-                        MinecraftClient.getInstance().textRenderer,
+            public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY,
+                                       boolean focused, float partialTick) {
+                guiGraphics.text(
+                        Minecraft.getInstance().font,
                         text, getX() + 4, getY() + 1, 0xFFFFFF);
+            }
+
+            @Override
+            public Component getNarration() {
+                return Component.literal(text);
             }
         }
     }

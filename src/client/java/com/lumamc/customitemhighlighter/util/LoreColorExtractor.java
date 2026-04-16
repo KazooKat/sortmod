@@ -1,10 +1,10 @@
 package com.lumamc.customitemhighlighter.util;
 
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.LoreComponent;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.text.TextColor;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -29,11 +29,11 @@ public final class LoreColorExtractor {
     public static List<Integer> getColors(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return List.of(WHITE);
 
-        LoreComponent lore = stack.get(DataComponentTypes.LORE);
+        ItemLore lore = stack.get(DataComponents.LORE);
         if (lore != null) {
-            List<Text> lines = lore.lines();
+            List<Component> lines = lore.lines();
             if (lines.size() >= 2) {
-                Text tierLine = lines.get(lines.size() - 2);
+                Component tierLine = lines.get(lines.size() - 2);
                 if (tierLine.getString().toLowerCase().contains("tier")) {
                     LinkedHashSet<Integer> colors = new LinkedHashSet<>();
                     collectColorsStrippingTier(tierLine, colors);
@@ -44,11 +44,11 @@ public final class LoreColorExtractor {
 
         // Fallback: first color from item display name
         LinkedHashSet<Integer> nameColors = new LinkedHashSet<>();
-        collectFirstNameColor(stack.getName(), nameColors);
+        collectFirstNameColor(stack.getHoverName(), nameColors);
         return nameColors.isEmpty() ? List.of(WHITE) : List.copyOf(nameColors);
     }
 
-    private static void collectColorsStrippingTier(Text line, LinkedHashSet<Integer> colors) {
+    private static void collectColorsStrippingTier(Component line, LinkedHashSet<Integer> colors) {
         String raw = line.getString();
         String lower = raw.toLowerCase();
         boolean[] skip = new boolean[raw.length()];
@@ -61,21 +61,21 @@ public final class LoreColorExtractor {
         }
 
         int[] pos = {0};
-        line.asOrderedText().accept((index, style, codePoint) -> {
+        line.getVisualOrderText().accept((index, style, codePoint) -> {
             int p = pos[0]++;
             if (p < skip.length && skip[p]) return true;        // part of "tier"
             if (!Character.isLetterOrDigit(codePoint)) return true; // space / symbol
             TextColor tc = style.getColor();
-            if (tc != null && tc.getRgb() != WHITE) colors.add(tc.getRgb());
+            if (tc != null && tc.getValue() != WHITE) colors.add(tc.getValue());
             return true;
         });
     }
 
-    private static void collectFirstNameColor(Text name, LinkedHashSet<Integer> colors) {
-        name.asOrderedText().accept((index, style, codePoint) -> {
+    private static void collectFirstNameColor(Component name, LinkedHashSet<Integer> colors) {
+        name.getVisualOrderText().accept((index, style, codePoint) -> {
             TextColor tc = style.getColor();
-            if (tc != null && tc.getRgb() != WHITE) {
-                colors.add(tc.getRgb());
+            if (tc != null && tc.getValue() != WHITE) {
+                colors.add(tc.getValue());
                 return false; // stop after first color
             }
             return true;

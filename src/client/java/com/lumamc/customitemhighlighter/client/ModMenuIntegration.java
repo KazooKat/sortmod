@@ -10,13 +10,13 @@ import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.Element;
-import net.minecraft.client.gui.Selectable;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 import java.util.List;
 import java.util.Optional;
@@ -31,103 +31,103 @@ public class ModMenuIntegration implements ModMenuApi {
 
             ConfigBuilder builder = ConfigBuilder.create()
                     .setParentScreen(parent)
-                    .setTitle(Text.translatable("text.autoconfig.custom-item-highlighter.title"))
+                    .setTitle(Component.translatable("text.autoconfig.custom-item-highlighter.title"))
                     .setSavingRunnable(() -> AutoConfig.getConfigHolder(CustomItemHighlighterConfig.class).save());
 
             ConfigEntryBuilder eb = builder.entryBuilder();
 
             // ── General ──────────────────────────────────────────────────────
-            ConfigCategory general = builder.getOrCreateCategory(Text.literal("General"));
+            ConfigCategory general = builder.getOrCreateCategory(Component.literal("General"));
 
             general.addEntry(eb.startBooleanToggle(
-                            Text.translatable("text.autoconfig.custom-item-highlighter.option.enabled"), cfg.enabled)
+                            Component.translatable("text.autoconfig.custom-item-highlighter.option.enabled"), cfg.enabled)
                     .setDefaultValue(true)
-                    .setTooltip(Text.translatable("text.autoconfig.custom-item-highlighter.option.enabled.@Tooltip"))
+                    .setTooltip(Component.translatable("text.autoconfig.custom-item-highlighter.option.enabled.@Tooltip"))
                     .setSaveConsumer(v -> cfg.enabled = v)
                     .build());
 
             general.addEntry(eb.startColorField(
-                            Text.translatable("text.autoconfig.custom-item-highlighter.option.highlightColor"),
+                            Component.translatable("text.autoconfig.custom-item-highlighter.option.highlightColor"),
                             cfg.highlightColor & 0x00FFFFFF)
                     .setDefaultValue(0x00FFEE00)
-                    .setTooltip(Text.translatable("text.autoconfig.custom-item-highlighter.option.highlightColor.@Tooltip"))
+                    .setTooltip(Component.translatable("text.autoconfig.custom-item-highlighter.option.highlightColor.@Tooltip"))
                     .setSaveConsumer(v -> cfg.highlightColor = v & 0x00FFFFFF)
                     .build());
 
             general.addEntry(eb.startIntSlider(
-                            Text.translatable("text.autoconfig.custom-item-highlighter.option.borderAlpha"),
+                            Component.translatable("text.autoconfig.custom-item-highlighter.option.borderAlpha"),
                             cfg.borderAlpha, 0, 100)
                     .setDefaultValue(38)
-                    .setTooltip(Text.translatable("text.autoconfig.custom-item-highlighter.option.borderAlpha.@Tooltip"))
+                    .setTooltip(Component.translatable("text.autoconfig.custom-item-highlighter.option.borderAlpha.@Tooltip"))
                     .setSaveConsumer(v -> cfg.borderAlpha = v)
                     .build());
 
             general.addEntry(eb.startIntSlider(
-                            Text.translatable("text.autoconfig.custom-item-highlighter.option.borderThickness"),
+                            Component.translatable("text.autoconfig.custom-item-highlighter.option.borderThickness"),
                             cfg.borderThickness, 1, 16)
                     .setDefaultValue(2)
-                    .setTooltip(Text.translatable("text.autoconfig.custom-item-highlighter.option.borderThickness.@Tooltip"))
+                    .setTooltip(Component.translatable("text.autoconfig.custom-item-highlighter.option.borderThickness.@Tooltip"))
                     .setSaveConsumer(v -> cfg.borderThickness = v)
                     .build());
 
             // ── Detection ────────────────────────────────────────────────────
-            ConfigCategory detection = builder.getOrCreateCategory(Text.literal("Detection"));
+            ConfigCategory detection = builder.getOrCreateCategory(Component.literal("Detection"));
 
             detection.addEntry(eb.startBooleanToggle(
-                            Text.translatable("text.autoconfig.custom-item-highlighter.option.detectByCustomName"),
+                            Component.translatable("text.autoconfig.custom-item-highlighter.option.detectByCustomName"),
                             cfg.detectByCustomName)
                     .setDefaultValue(true)
-                    .setTooltip(Text.translatable(
+                    .setTooltip(Component.translatable(
                             "text.autoconfig.custom-item-highlighter.option.detectByCustomName.@Tooltip"))
                     .setSaveConsumer(v -> cfg.detectByCustomName = v)
                     .build());
 
             detection.addEntry(eb.startBooleanToggle(
-                            Text.translatable("text.autoconfig.custom-item-highlighter.option.detectByCustomData"),
+                            Component.translatable("text.autoconfig.custom-item-highlighter.option.detectByCustomData"),
                             cfg.detectByCustomData)
                     .setDefaultValue(true)
-                    .setTooltip(Text.translatable(
+                    .setTooltip(Component.translatable(
                             "text.autoconfig.custom-item-highlighter.option.detectByCustomData.@Tooltip"))
                     .setSaveConsumer(v -> cfg.detectByCustomData = v)
                     .build());
 
             // ── Highlight ────────────────────────────────────────────────────
-            ConfigCategory highlight = builder.getOrCreateCategory(Text.literal("Highlight"));
+            ConfigCategory highlight = builder.getOrCreateCategory(Component.literal("Highlight"));
 
             highlight.addEntry(eb.startBooleanToggle(
-                            Text.translatable("text.autoconfig.custom-item-highlighter.option.loreColorHighlight"),
+                            Component.translatable("text.autoconfig.custom-item-highlighter.option.loreColorHighlight"),
                             cfg.loreColorHighlight)
                     .setDefaultValue(false)
-                    .setTooltip(Text.translatable(
+                    .setTooltip(Component.translatable(
                             "text.autoconfig.custom-item-highlighter.option.loreColorHighlight.@Tooltip"))
                     .setSaveConsumer(v -> cfg.loreColorHighlight = v)
                     .build());
 
             highlight.addEntry(eb.startIntSlider(
-                            Text.translatable("text.autoconfig.custom-item-highlighter.option.colorCycleMs"),
+                            Component.translatable("text.autoconfig.custom-item-highlighter.option.colorCycleMs"),
                             cfg.colorCycleMs, 100, 10000)
                     .setDefaultValue(1000)
-                    .setTooltip(Text.translatable(
+                    .setTooltip(Component.translatable(
                             "text.autoconfig.custom-item-highlighter.option.colorCycleMs.@Tooltip"))
                     .setSaveConsumer(v -> cfg.colorCycleMs = v)
                     .build());
 
             // ── Debug ────────────────────────────────────────────────────────
             ConfigCategory debug = builder.getOrCreateCategory(
-                    Text.translatable("text.custom-item-highlighter.debug.category"));
+                    Component.translatable("text.custom-item-highlighter.debug.category"));
 
             // Forward-reference holder: builder.build() creates the screen after all entries
             // are added. The lambda captures the holder and reads it at click time.
             Screen[] screenHolder = new Screen[1];
 
             debug.addEntry(new ActionButtonEntry(
-                    Text.translatable("text.custom-item-highlighter.debug.open"),
-                    btn -> MinecraftClient.getInstance().setScreen(
+                    Component.translatable("text.custom-item-highlighter.debug.open"),
+                    btn -> Minecraft.getInstance().setScreen(
                             new LoreDebugScreen(screenHolder[0]))));
 
             debug.addEntry(new ActionButtonEntry(
-                    Text.translatable("text.custom-item-highlighter.debug.copy"),
-                    btn -> MinecraftClient.getInstance().keyboard.setClipboard(
+                    Component.translatable("text.custom-item-highlighter.debug.copy"),
+                    btn -> Minecraft.getInstance().keyboardHandler.setClipboard(
                             String.join("\n", LoreDebugScreen.buildLoreLines()))));
 
             Screen configScreen = builder.build();
@@ -141,12 +141,12 @@ public class ModMenuIntegration implements ModMenuApi {
      * It carries no config value — save() is a no-op.
      */
     private static final class ActionButtonEntry extends AbstractConfigListEntry<Void> {
-        private final ButtonWidget button;
+        private final Button button;
 
-        ActionButtonEntry(Text label, ButtonWidget.PressAction action) {
+        ActionButtonEntry(Component label, Button.OnPress action) {
             super(label, false);
-            this.button = ButtonWidget.builder(label, action)
-                    .dimensions(0, 0, 150, 20)
+            this.button = Button.builder(label, action)
+                    .bounds(0, 0, 150, 20)
                     .build();
         }
 
@@ -154,17 +154,17 @@ public class ModMenuIntegration implements ModMenuApi {
         @Override public Optional<Void> getDefaultValue() { return Optional.empty(); }
         @Override public void save() {}
         @Override public boolean isRequiresRestart() { return false; }
-        @Override public List<? extends Element> children() { return List.of(button); }
-        @Override public List<? extends Selectable> narratables() { return List.of(button); }
+        @Override public List<? extends GuiEventListener> children() { return List.of(button); }
+        @Override public List<? extends NarratableEntry> narratables() { return List.of(button); }
 
         @Override
-        public void render(DrawContext context, int index, int y, int x,
-                           int entryWidth, int entryHeight,
-                           int mouseX, int mouseY, boolean hovered, float tickDelta) {
+        public void extractRenderState(GuiGraphicsExtractor guiGraphics, int index, int y, int x,
+                                       int entryWidth, int entryHeight,
+                                       int mouseX, int mouseY, boolean hovered, float tickDelta) {
             button.setX(x + entryWidth / 2 - 75);
             button.setY(y);
             button.setWidth(Math.min(150, entryWidth - 20));
-            button.render(context, mouseX, mouseY, tickDelta);
+            button.extractRenderState(guiGraphics, mouseX, mouseY, tickDelta);
         }
     }
 }

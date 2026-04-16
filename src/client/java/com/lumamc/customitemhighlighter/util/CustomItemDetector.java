@@ -2,9 +2,9 @@ package com.lumamc.customitemhighlighter.util;
 
 import com.lumamc.customitemhighlighter.config.CustomItemHighlighterConfig;
 import me.shedaniel.autoconfig.AutoConfig;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.NbtComponent;
-import net.minecraft.item.ItemStack;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 
 public final class CustomItemDetector {
 
@@ -21,12 +21,12 @@ public final class CustomItemDetector {
             return false;
         }
 
-        if (config.detectByCustomName && stack.get(DataComponentTypes.CUSTOM_NAME) != null) {
+        if (config.detectByCustomName && stack.get(DataComponents.CUSTOM_NAME) != null) {
             return true;
         }
 
         if (config.detectByCustomData) {
-            NbtComponent customData = stack.get(DataComponentTypes.CUSTOM_DATA);
+            CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
             if (customData != null && !customData.isEmpty()) {
                 return true;
             }
