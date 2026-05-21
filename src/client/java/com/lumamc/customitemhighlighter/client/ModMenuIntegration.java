@@ -46,53 +46,12 @@ public class ModMenuIntegration implements ModMenuApi {
                     .setSaveConsumer(v -> cfg.enabled = v)
                     .build());
 
-            general.addEntry(eb.startEnumSelector(
-                            Component.translatable("text.autoconfig.custom-item-highlighter.option.outlineMode"),
-                            CustomItemHighlighterConfig.OutlineMode.class, cfg.outlineMode)
-                    .setDefaultValue(CustomItemHighlighterConfig.OutlineMode.RECTANGLE)
-                    .setTooltip(Component.translatable("text.autoconfig.custom-item-highlighter.option.outlineMode.@Tooltip"))
-                    .setEnumNameProvider(e -> Component.translatable(
-                            "text.autoconfig.custom-item-highlighter.option.outlineMode." + ((Enum<?>) e).name()))
-                    .setSaveConsumer(v -> cfg.outlineMode = v)
-                    .build());
-
-            // ── Outline ──────────────────────────────────────────────────────
-            ConfigCategory outline = builder.getOrCreateCategory(Component.literal("Outline"));
-
-            outline.addEntry(eb.startIntSlider(
+            general.addEntry(eb.startIntSlider(
                             Component.translatable("text.autoconfig.custom-item-highlighter.option.borderThickness"),
                             cfg.borderThickness, 1, 16)
                     .setDefaultValue(2)
                     .setTooltip(Component.translatable("text.autoconfig.custom-item-highlighter.option.borderThickness.@Tooltip"))
                     .setSaveConsumer(v -> cfg.borderThickness = v)
-                    .build());
-
-            outline.addEntry(eb.startEnumSelector(
-                            Component.translatable("text.autoconfig.custom-item-highlighter.option.outlineSharpness"),
-                            CustomItemHighlighterConfig.SharpnessMode.class, cfg.outlineSharpness)
-                    .setDefaultValue(CustomItemHighlighterConfig.SharpnessMode.SHARP)
-                    .setTooltip(Component.translatable("text.autoconfig.custom-item-highlighter.option.outlineSharpness.@Tooltip"))
-                    .setEnumNameProvider(e -> Component.translatable(
-                            "text.autoconfig.custom-item-highlighter.option.outlineSharpness." + ((Enum<?>) e).name()))
-                    .setSaveConsumer(v -> cfg.outlineSharpness = v)
-                    .build());
-
-            outline.addEntry(eb.startBooleanToggle(
-                            Component.translatable("text.autoconfig.custom-item-highlighter.option.scaleToBlockModel"),
-                            cfg.scaleToBlockModel)
-                    .setDefaultValue(true)
-                    .setTooltip(Component.translatable(
-                            "text.autoconfig.custom-item-highlighter.option.scaleToBlockModel.@Tooltip"))
-                    .setSaveConsumer(v -> cfg.scaleToBlockModel = v)
-                    .build());
-
-            outline.addEntry(eb.startBooleanToggle(
-                            Component.translatable("text.autoconfig.custom-item-highlighter.option.clipToSlot"),
-                            cfg.clipToSlot)
-                    .setDefaultValue(true)
-                    .setTooltip(Component.translatable(
-                            "text.autoconfig.custom-item-highlighter.option.clipToSlot.@Tooltip"))
-                    .setSaveConsumer(v -> cfg.clipToSlot = v)
                     .build());
 
             // ── Color ────────────────────────────────────────────────────────
