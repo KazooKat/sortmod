@@ -22,6 +22,10 @@ mkdir -p run/mods
 rm -f run/mods/*.jar
 cp testenv/26.1.2/mods/*.jar run/mods/
 
+# Stage the 26.1.2 datapack at run/customitems (drop into world's pack folder)
+rm -rf run/customitems
+cp -r testenv/shared/customitems-26.1.2 run/customitems
+
 cat <<'EOF'
 
 Setup complete for MC 26.1.2.
@@ -33,15 +37,11 @@ When Minecraft starts, do this exactly once:
     1. Click "Singleplayer" -> "Create New World"
     2. Set Game Mode = Creative, Allow Cheats = ON
     3. Click "More" -> "Data Packs" -> "Open Pack Folder"
-    4. Copy the testenv/shared/customitems folder into the opened directory.
+    4. Copy run/customitems  into the opened folder.
     5. Click "Refresh" (back in MC), drag customitems from Available to Selected.
     6. Click "Create New World".
 
 Once in-game, populate inventory with the test items:
     /function customitems:give
-
-Inventory HUD+: shows the inventory mini-display on the HUD (toggle in Mod Menu).
-MiniHUD inventory preview: look at a container, hold the configured key (default H).
-Tweakeroo inventory preview: hotkey toggle in Tweakeroo's config.
 
 EOF

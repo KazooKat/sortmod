@@ -32,10 +32,12 @@ The launch script populates `run/mods/` and prints the world-creation walkthroug
 
 ## In-game setup (once per test world)
 
+After running the launch script, the right datapack for your MC version is staged at `run/customitems/`.
+
 1. Click **Singleplayer** → **Create New World**.
 2. Set **Game Mode = Creative** and **Allow Cheats = ON**.
 3. Click **More** → **Data Packs** → **Open Pack Folder**.
-4. Copy `testenv/shared/customitems` into the opened folder.
+4. Copy `run/customitems` (the entire folder) into the opened directory.
 5. Back in the Data Packs screen, click **Refresh**, then drag `customitems` from the Available list to the Selected list.
 6. **Create New World**.
 7. Once in-game, run:
@@ -46,17 +48,28 @@ The launch script populates `run/mods/` and prints the world-creation walkthroug
 
 Your inventory will be cleared and refilled with the test items. The chat will confirm.
 
+Per-MC-version `pack_format`:
+
+| MC version | pack_format | Datapack source |
+|---|---|---|
+| 1.21.11 | 94 | `testenv/shared/customitems-1.21.11/` |
+| 26.1, 26.1.1, 26.1.2 | 101 | `testenv/shared/customitems-{ver}/` |
+
 ## Test items
 
-| Slot | Item | Detection path | What it exercises |
-|---|---|---|---|
-| 1 | Triple-Tier Sword (diamond_sword) | custom_name + custom_data | Lore cycling through red/yellow/green — fastest visual confirmation of the multi-color animation. |
-| 2 | Dual-Tier Pickaxe (iron_pickaxe) | custom_name | Two-color alternation between blue and light_purple. |
-| 3 | Single-Tier Armor (diamond_chestplate) | custom_name | Single static color (`#FF55FF` magenta) — should not animate. |
-| 4 | Cookie ×16 | custom_data only | `detectByCustomData` path; falls back to `highlightColor` (no lore). |
-| 5 | Plain Custom Apple ×8 | custom_name only | `detectByCustomName` path; same fallback color. |
-| 6 | Diamond Block ×4 | custom_data | 3D-block-model halo check (vs. 2D-sprite items). |
-| 7 | Stick ×32 | none | **Negative control** — must NOT be highlighted. |
+Mirrors the real Luma MC item style (enchantments at top, description in the middle, two `·•✦ ★ ✦•·` decorative lines flanking the tier line). The tier line is the **second-to-last lore entry**, which is what `LoreColorExtractor` scans.
+
+| Slot | Item | Detection path | Tier-line color count | What it exercises |
+|---|---|---|---|---|
+| 1 | **Hell Striders** (netherite_boots) | name + custom_data | 12 (rainbow `Lumalympics 2025`) | Direct mirror of the real Luma reference — long color cycle. |
+| 2 | **Lumalympics Sword** (diamond_sword) | name + custom_data | 12 | Same tier on a 2D-sprite weapon — confirms cycle works on any item type. |
+| 3 | **Trio Pickaxe** (iron_pickaxe) | name + custom_data | 3 (red/yellow/green `SSS`) | Fast-to-read 3-color rotation. |
+| 4 | **Duo Shield** | name + custom_data | 2 (blue/light_purple `AA`) | 2-color alternation. |
+| 5 | **Solo Chestplate** | name + custom_data | 1 (`#FF55FF` magenta `B`) | Static, no animation. |
+| 6 | **Cookie ×16** | custom_data only | — | `detectByCustomData` path; falls back to `highlightColor`. |
+| 7 | **Plain Custom Apple ×8** | custom_name only | — | `detectByCustomName` path; same fallback. |
+| 8 | **Diamond Block ×4** | custom_data | — | 3D-block-model highlight check. |
+| 9 | **Stick ×32** | none | — | **Negative control** — must NOT be highlighted. |
 
 ## What to verify
 
