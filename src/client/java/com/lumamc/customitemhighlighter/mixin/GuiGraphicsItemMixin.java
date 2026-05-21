@@ -5,6 +5,7 @@ import com.lumamc.customitemhighlighter.config.CustomItemHighlighterConfig.Outli
 import com.lumamc.customitemhighlighter.render.SilhouettePipeline;
 import com.lumamc.customitemhighlighter.util.CustomItemDetector;
 import com.lumamc.customitemhighlighter.util.LoreColorExtractor;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -13,6 +14,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -44,10 +46,19 @@ public abstract class GuiGraphicsItemMixin {
         int thickness = config.borderThickness;
         GuiGraphicsExtractor gfx = (GuiGraphicsExtractor) (Object) this;
 
-        if (config.outlineMode == OutlineMode.SILHOUETTE) {
-            cih$silhouette(gfx, stack, x, y, color, thickness);
-        } else {
-            cih$rectangle(gfx, x, y, color, thickness);
+        if (config.clipToSlot) {
+            gfx.enableScissor(x, y, x + 16, y + 16);
+        }
+        try {
+            if (config.outlineMode == OutlineMode.SILHOUETTE) {
+                cih$silhouette(gfx, stack, x, y, color, thickness, config);
+            } else {
+                cih$rectangle(gfx, x, y, color, thickness);
+            }
+        } finally {
+            if (config.clipToSlot) {
+                gfx.disableScissor();
+            }
         }
     }
 
@@ -73,18 +84,30 @@ public abstract class GuiGraphicsItemMixin {
         gfx.fill(x + 16 - t, y + t,      x + 16,     y + 16 - t, color);
     }
 
-    private static void cih$silhouette(GuiGraphicsExtractor gfx, ItemStack stack, int x, int y, int color, int t) {
+    private static void cih$silhouette(GuiGraphicsExtractor gfx, ItemStack stack, int x, int y, int color, int t,
+                                       CustomItemHighlighterConfig config) {
         TextureAtlasSprite sprite = cih$getSprite(stack);
         if (sprite == null) {
             cih$rectangle(gfx, x, y, color, t);
             return;
         }
+
+        // Block items render with a 3D projection that overshoots the 16x16 slot
+        // diagonally; scaling the silhouette outward gives the halo room to follow
+        // the visible model edge rather than being capped at one face's sprite.
+        boolean scale = config.scaleToBlockModel && stack.getItem() instanceof BlockItem;
+        int size   = scale ? 18 : 16;
+        int center = (size - 16) / 2;
+        int sx = x - center;
+        int sy = y - center;
+
+        RenderPipeline pipeline = SilhouettePipeline.forMode(config.outlineSharpness);
         int[][] offs = {
             {-t,  0}, { t,  0}, { 0, -t}, { 0,  t},
             {-t, -t}, { t, -t}, {-t,  t}, { t,  t},
         };
         for (int[] o : offs) {
-            gfx.blitSprite(SilhouettePipeline.PIPELINE, sprite, x + o[0], y + o[1], 16, 16, color);
+            gfx.blitSprite(pipeline, sprite, sx + o[0], sy + o[1], size, size, color);
         }
     }
 

@@ -56,7 +56,49 @@ public class ModMenuIntegration implements ModMenuApi {
                     .setSaveConsumer(v -> cfg.outlineMode = v)
                     .build());
 
-            general.addEntry(eb.startColorField(
+            // ── Outline ──────────────────────────────────────────────────────
+            ConfigCategory outline = builder.getOrCreateCategory(Component.literal("Outline"));
+
+            outline.addEntry(eb.startIntSlider(
+                            Component.translatable("text.autoconfig.custom-item-highlighter.option.borderThickness"),
+                            cfg.borderThickness, 1, 16)
+                    .setDefaultValue(2)
+                    .setTooltip(Component.translatable("text.autoconfig.custom-item-highlighter.option.borderThickness.@Tooltip"))
+                    .setSaveConsumer(v -> cfg.borderThickness = v)
+                    .build());
+
+            outline.addEntry(eb.startEnumSelector(
+                            Component.translatable("text.autoconfig.custom-item-highlighter.option.outlineSharpness"),
+                            CustomItemHighlighterConfig.SharpnessMode.class, cfg.outlineSharpness)
+                    .setDefaultValue(CustomItemHighlighterConfig.SharpnessMode.MEDIUM)
+                    .setTooltip(Component.translatable("text.autoconfig.custom-item-highlighter.option.outlineSharpness.@Tooltip"))
+                    .setEnumNameProvider(e -> Component.translatable(
+                            "text.autoconfig.custom-item-highlighter.option.outlineSharpness." + ((Enum<?>) e).name()))
+                    .setSaveConsumer(v -> cfg.outlineSharpness = v)
+                    .build());
+
+            outline.addEntry(eb.startBooleanToggle(
+                            Component.translatable("text.autoconfig.custom-item-highlighter.option.scaleToBlockModel"),
+                            cfg.scaleToBlockModel)
+                    .setDefaultValue(true)
+                    .setTooltip(Component.translatable(
+                            "text.autoconfig.custom-item-highlighter.option.scaleToBlockModel.@Tooltip"))
+                    .setSaveConsumer(v -> cfg.scaleToBlockModel = v)
+                    .build());
+
+            outline.addEntry(eb.startBooleanToggle(
+                            Component.translatable("text.autoconfig.custom-item-highlighter.option.clipToSlot"),
+                            cfg.clipToSlot)
+                    .setDefaultValue(false)
+                    .setTooltip(Component.translatable(
+                            "text.autoconfig.custom-item-highlighter.option.clipToSlot.@Tooltip"))
+                    .setSaveConsumer(v -> cfg.clipToSlot = v)
+                    .build());
+
+            // ── Color ────────────────────────────────────────────────────────
+            ConfigCategory color = builder.getOrCreateCategory(Component.literal("Color"));
+
+            color.addEntry(eb.startColorField(
                             Component.translatable("text.autoconfig.custom-item-highlighter.option.highlightColor"),
                             cfg.highlightColor & 0x00FFFFFF)
                     .setDefaultValue(0x00FFEE00)
@@ -64,7 +106,7 @@ public class ModMenuIntegration implements ModMenuApi {
                     .setSaveConsumer(v -> cfg.highlightColor = v & 0x00FFFFFF)
                     .build());
 
-            general.addEntry(eb.startIntSlider(
+            color.addEntry(eb.startIntSlider(
                             Component.translatable("text.autoconfig.custom-item-highlighter.option.borderAlpha"),
                             cfg.borderAlpha, 0, 100)
                     .setDefaultValue(38)
@@ -72,12 +114,22 @@ public class ModMenuIntegration implements ModMenuApi {
                     .setSaveConsumer(v -> cfg.borderAlpha = v)
                     .build());
 
-            general.addEntry(eb.startIntSlider(
-                            Component.translatable("text.autoconfig.custom-item-highlighter.option.borderThickness"),
-                            cfg.borderThickness, 1, 16)
-                    .setDefaultValue(2)
-                    .setTooltip(Component.translatable("text.autoconfig.custom-item-highlighter.option.borderThickness.@Tooltip"))
-                    .setSaveConsumer(v -> cfg.borderThickness = v)
+            color.addEntry(eb.startBooleanToggle(
+                            Component.translatable("text.autoconfig.custom-item-highlighter.option.loreColorHighlight"),
+                            cfg.loreColorHighlight)
+                    .setDefaultValue(true)
+                    .setTooltip(Component.translatable(
+                            "text.autoconfig.custom-item-highlighter.option.loreColorHighlight.@Tooltip"))
+                    .setSaveConsumer(v -> cfg.loreColorHighlight = v)
+                    .build());
+
+            color.addEntry(eb.startIntSlider(
+                            Component.translatable("text.autoconfig.custom-item-highlighter.option.colorCycleMs"),
+                            cfg.colorCycleMs, 100, 10000)
+                    .setDefaultValue(1000)
+                    .setTooltip(Component.translatable(
+                            "text.autoconfig.custom-item-highlighter.option.colorCycleMs.@Tooltip"))
+                    .setSaveConsumer(v -> cfg.colorCycleMs = v)
                     .build());
 
             // ── Detection ────────────────────────────────────────────────────
@@ -99,27 +151,6 @@ public class ModMenuIntegration implements ModMenuApi {
                     .setTooltip(Component.translatable(
                             "text.autoconfig.custom-item-highlighter.option.detectByCustomData.@Tooltip"))
                     .setSaveConsumer(v -> cfg.detectByCustomData = v)
-                    .build());
-
-            // ── Highlight ────────────────────────────────────────────────────
-            ConfigCategory highlight = builder.getOrCreateCategory(Component.literal("Highlight"));
-
-            highlight.addEntry(eb.startBooleanToggle(
-                            Component.translatable("text.autoconfig.custom-item-highlighter.option.loreColorHighlight"),
-                            cfg.loreColorHighlight)
-                    .setDefaultValue(false)
-                    .setTooltip(Component.translatable(
-                            "text.autoconfig.custom-item-highlighter.option.loreColorHighlight.@Tooltip"))
-                    .setSaveConsumer(v -> cfg.loreColorHighlight = v)
-                    .build());
-
-            highlight.addEntry(eb.startIntSlider(
-                            Component.translatable("text.autoconfig.custom-item-highlighter.option.colorCycleMs"),
-                            cfg.colorCycleMs, 100, 10000)
-                    .setDefaultValue(1000)
-                    .setTooltip(Component.translatable(
-                            "text.autoconfig.custom-item-highlighter.option.colorCycleMs.@Tooltip"))
-                    .setSaveConsumer(v -> cfg.colorCycleMs = v)
                     .build());
 
             // ── Debug ────────────────────────────────────────────────────────
