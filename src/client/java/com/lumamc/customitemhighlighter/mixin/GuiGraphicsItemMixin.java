@@ -5,7 +5,9 @@ import com.lumamc.customitemhighlighter.util.CustomItemDetector;
 import com.lumamc.customitemhighlighter.util.LoreColorExtractor;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,8 +18,11 @@ import java.util.List;
 @Mixin(GuiGraphicsExtractor.class)
 public abstract class GuiGraphicsItemMixin {
 
-    @Inject(method = "item(Lnet/minecraft/world/item/ItemStack;II)V", at = @At("HEAD"))
-    private void cih$onItem(ItemStack stack, int x, int y, CallbackInfo ci) {
+    @Inject(
+        method = "item(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;III)V",
+        at = @At("HEAD")
+    )
+    private void cih$onItem(LivingEntity entity, Level level, ItemStack stack, int x, int y, int seed, CallbackInfo ci) {
         if (!CustomItemDetector.isCustomItem(stack)) {
             return;
         }
@@ -42,7 +47,10 @@ public abstract class GuiGraphicsItemMixin {
 
         int t = config.borderThickness;
         GuiGraphicsExtractor gfx = (GuiGraphicsExtractor) (Object) this;
-        gfx.fill(x - t, y - t, x + 16 + t, y + 16 + t, color);
+        gfx.fill(x,         y,          x + 16,     y + t,      color); // top
+        gfx.fill(x,         y + 16 - t, x + 16,     y + 16,     color); // bottom
+        gfx.fill(x,         y + t,      x + t,      y + 16 - t, color); // left
+        gfx.fill(x + 16 - t, y + t,     x + 16,     y + 16 - t, color); // right
     }
 
     private static int lerpRgb(int c1, int c2, float t) {
