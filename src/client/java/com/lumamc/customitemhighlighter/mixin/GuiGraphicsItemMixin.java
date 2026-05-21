@@ -84,7 +84,7 @@ public abstract class GuiGraphicsItemMixin {
             {-t, -t}, { t, -t}, {-t,  t}, { t,  t},
         };
         for (int[] o : offs) {
-            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x + o[0], y + o[1], 16, 16, color);
+            gfx.blitSprite(RenderPipelines.GUI_TEXT_INTENSITY, sprite, x + o[0], y + o[1], 16, 16, color);
         }
     }
 
