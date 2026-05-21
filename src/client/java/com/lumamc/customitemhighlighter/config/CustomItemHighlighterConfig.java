@@ -28,7 +28,7 @@ public class CustomItemHighlighterConfig implements ConfigData {
     public boolean detectByCustomData = true;
 
     @ConfigEntry.Gui.Tooltip
-    public boolean loreColorHighlight = false;
+    public boolean loreColorHighlight = true;
 
     @ConfigEntry.Gui.Tooltip
     @ConfigEntry.BoundedDiscrete(min = 100, max = 10000)

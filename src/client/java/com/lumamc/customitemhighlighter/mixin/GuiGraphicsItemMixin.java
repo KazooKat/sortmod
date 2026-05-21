@@ -5,8 +5,7 @@ import com.lumamc.customitemhighlighter.util.CustomItemDetector;
 import com.lumamc.customitemhighlighter.util.LoreColorExtractor;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,12 +13,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 
-@Mixin(AbstractContainerScreen.class)
-public abstract class HandledScreenMixin {
+@Mixin(GuiGraphicsExtractor.class)
+public abstract class GuiGraphicsItemMixin {
 
-    @Inject(method = "extractSlot", at = @At("HEAD"))
-    private void onExtractSlot(GuiGraphicsExtractor guiGraphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-        if (!CustomItemDetector.isCustomItem(slot.getItem())) {
+    @Inject(method = "item(Lnet/minecraft/world/item/ItemStack;II)V", at = @At("HEAD"))
+    private void cih$onItem(ItemStack stack, int x, int y, CallbackInfo ci) {
+        if (!CustomItemDetector.isCustomItem(stack)) {
             return;
         }
 
@@ -29,7 +28,7 @@ public abstract class HandledScreenMixin {
 
         int color;
         if (config.loreColorHighlight) {
-            List<Integer> loreColors = LoreColorExtractor.getColors(slot.getItem());
+            List<Integer> loreColors = LoreColorExtractor.getColors(stack);
             long cycleMs = Math.max(1, config.colorCycleMs);
             int N = loreColors.size();
             long tAbs = System.currentTimeMillis() % ((long) cycleMs * N);
@@ -41,13 +40,9 @@ public abstract class HandledScreenMixin {
             color = alpha | (config.highlightColor & 0x00FFFFFF);
         }
 
-        int x = slot.x;
-        int y = slot.y;
-        int bw = config.borderThickness;
-        guiGraphics.fill(x,           y,            x + 16, y + bw,       color); // top
-        guiGraphics.fill(x,           y + 16 - bw,  x + 16, y + 16,       color); // bottom
-        guiGraphics.fill(x,           y + bw,        x + bw, y + 16 - bw, color); // left
-        guiGraphics.fill(x + 16 - bw, y + bw,        x + 16, y + 16 - bw, color); // right
+        int t = config.borderThickness;
+        GuiGraphicsExtractor gfx = (GuiGraphicsExtractor) (Object) this;
+        gfx.fill(x - t, y - t, x + 16 + t, y + 16 + t, color);
     }
 
     private static int lerpRgb(int c1, int c2, float t) {
