@@ -5,8 +5,7 @@ import com.lumamc.customitemhighlighter.util.CustomItemDetector;
 import com.lumamc.customitemhighlighter.util.LoreColorExtractor;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.screen.slot.Slot;
+import net.minecraft.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,12 +13,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 
-@Mixin(HandledScreen.class)
-public abstract class HandledScreenMixin {
+@Mixin(DrawContext.class)
+public abstract class DrawContextItemMixin {
 
-    @Inject(method = "drawSlot", at = @At("RETURN"))
-    private void onDrawSlot(DrawContext context, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-        if (!CustomItemDetector.isCustomItem(slot.getStack())) {
+    @Inject(method = "drawItem(Lnet/minecraft/item/ItemStack;II)V", at = @At("HEAD"))
+    private void cih$onDrawItem(ItemStack stack, int x, int y, CallbackInfo ci) {
+        if (!CustomItemDetector.isCustomItem(stack)) {
             return;
         }
 
@@ -29,7 +28,7 @@ public abstract class HandledScreenMixin {
 
         int color;
         if (config.loreColorHighlight) {
-            List<Integer> loreColors = LoreColorExtractor.getColors(slot.getStack());
+            List<Integer> loreColors = LoreColorExtractor.getColors(stack);
             long cycleMs = Math.max(1, config.colorCycleMs);
             int N = loreColors.size();
             long tAbs = System.currentTimeMillis() % ((long) cycleMs * N);
@@ -41,13 +40,9 @@ public abstract class HandledScreenMixin {
             color = alpha | (config.highlightColor & 0x00FFFFFF);
         }
 
-        int x = slot.x;
-        int y = slot.y;
-        int bw = config.borderThickness;
-        context.fill(x,           y,            x + 16, y + bw,          color); // top
-        context.fill(x,           y + 16 - bw,  x + 16, y + 16,          color); // bottom
-        context.fill(x,           y + bw,        x + bw, y + 16 - bw,    color); // left
-        context.fill(x + 16 - bw, y + bw,        x + 16, y + 16 - bw,    color); // right
+        int t = config.borderThickness;
+        DrawContext ctx = (DrawContext) (Object) this;
+        ctx.fill(x - t, y - t, x + 16 + t, y + 16 + t, color);
     }
 
     private static int lerpRgb(int c1, int c2, float t) {
