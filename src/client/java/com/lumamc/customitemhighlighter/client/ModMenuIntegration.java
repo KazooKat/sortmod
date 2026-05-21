@@ -46,6 +46,16 @@ public class ModMenuIntegration implements ModMenuApi {
                     .setSaveConsumer(v -> cfg.enabled = v)
                     .build());
 
+            general.addEntry(eb.startEnumSelector(
+                            Component.translatable("text.autoconfig.custom-item-highlighter.option.outlineMode"),
+                            CustomItemHighlighterConfig.OutlineMode.class, cfg.outlineMode)
+                    .setDefaultValue(CustomItemHighlighterConfig.OutlineMode.RECTANGLE)
+                    .setTooltip(Component.translatable("text.autoconfig.custom-item-highlighter.option.outlineMode.@Tooltip"))
+                    .setEnumNameProvider(e -> Component.translatable(
+                            "text.autoconfig.custom-item-highlighter.option.outlineMode." + ((Enum<?>) e).name()))
+                    .setSaveConsumer(v -> cfg.outlineMode = v)
+                    .build());
+
             general.addEntry(eb.startColorField(
                             Component.translatable("text.autoconfig.custom-item-highlighter.option.highlightColor"),
                             cfg.highlightColor & 0x00FFFFFF)
