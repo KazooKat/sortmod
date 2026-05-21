@@ -17,7 +17,7 @@ import java.util.List;
 @Mixin(AbstractContainerScreen.class)
 public abstract class HandledScreenMixin {
 
-    @Inject(method = "extractSlot", at = @At("RETURN"))
+    @Inject(method = "extractSlot", at = @At("HEAD"))
     private void onExtractSlot(GuiGraphicsExtractor guiGraphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
         if (!CustomItemDetector.isCustomItem(slot.getItem())) {
             return;
