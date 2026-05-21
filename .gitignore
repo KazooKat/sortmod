@@ -1,0 +1,21 @@
+# Gradle / Loom
+.gradle/
+build/
+out/
+bin/
+run/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local build artifacts and downloaded test mods (not source-controlled)
+releases/
+testenv/*/mods/
