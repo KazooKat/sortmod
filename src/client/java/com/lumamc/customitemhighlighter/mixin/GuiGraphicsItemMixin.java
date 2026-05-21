@@ -2,12 +2,12 @@ package com.lumamc.customitemhighlighter.mixin;
 
 import com.lumamc.customitemhighlighter.config.CustomItemHighlighterConfig;
 import com.lumamc.customitemhighlighter.config.CustomItemHighlighterConfig.OutlineMode;
+import com.lumamc.customitemhighlighter.render.SilhouettePipeline;
 import com.lumamc.customitemhighlighter.util.CustomItemDetector;
 import com.lumamc.customitemhighlighter.util.LoreColorExtractor;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -84,7 +84,7 @@ public abstract class GuiGraphicsItemMixin {
             {-t, -t}, { t, -t}, {-t,  t}, { t,  t},
         };
         for (int[] o : offs) {
-            gfx.blitSprite(RenderPipelines.GUI_TEXT_INTENSITY, sprite, x + o[0], y + o[1], 16, 16, color);
+            gfx.blitSprite(SilhouettePipeline.PIPELINE, sprite, x + o[0], y + o[1], 16, 16, color);
         }
     }
 
