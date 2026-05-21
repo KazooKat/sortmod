@@ -33,13 +33,13 @@ public class CustomItemHighlighterConfig implements ConfigData {
 
     @ConfigEntry.Gui.Tooltip
     @ConfigEntry.Gui.EnumHandler(option = ConfigEntry.Gui.EnumHandler.EnumDisplayOption.BUTTON)
-    public SharpnessMode outlineSharpness = SharpnessMode.MEDIUM;
+    public SharpnessMode outlineSharpness = SharpnessMode.SHARP;
 
     @ConfigEntry.Gui.Tooltip
     public boolean scaleToBlockModel = true;
 
     @ConfigEntry.Gui.Tooltip
-    public boolean clipToSlot = false;
+    public boolean clipToSlot = true;
 
     // ── Color ────────────────────────────────────────────────────────
     @ConfigEntry.Gui.Tooltip

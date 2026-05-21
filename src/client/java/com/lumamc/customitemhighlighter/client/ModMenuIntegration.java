@@ -70,7 +70,7 @@ public class ModMenuIntegration implements ModMenuApi {
             outline.addEntry(eb.startEnumSelector(
                             Component.translatable("text.autoconfig.custom-item-highlighter.option.outlineSharpness"),
                             CustomItemHighlighterConfig.SharpnessMode.class, cfg.outlineSharpness)
-                    .setDefaultValue(CustomItemHighlighterConfig.SharpnessMode.MEDIUM)
+                    .setDefaultValue(CustomItemHighlighterConfig.SharpnessMode.SHARP)
                     .setTooltip(Component.translatable("text.autoconfig.custom-item-highlighter.option.outlineSharpness.@Tooltip"))
                     .setEnumNameProvider(e -> Component.translatable(
                             "text.autoconfig.custom-item-highlighter.option.outlineSharpness." + ((Enum<?>) e).name()))
@@ -89,7 +89,7 @@ public class ModMenuIntegration implements ModMenuApi {
             outline.addEntry(eb.startBooleanToggle(
                             Component.translatable("text.autoconfig.custom-item-highlighter.option.clipToSlot"),
                             cfg.clipToSlot)
-                    .setDefaultValue(false)
+                    .setDefaultValue(true)
                     .setTooltip(Component.translatable(
                             "text.autoconfig.custom-item-highlighter.option.clipToSlot.@Tooltip"))
                     .setSaveConsumer(v -> cfg.clipToSlot = v)
