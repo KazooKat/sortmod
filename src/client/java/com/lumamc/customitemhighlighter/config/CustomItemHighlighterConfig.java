@@ -7,8 +7,17 @@ import me.shedaniel.autoconfig.annotation.ConfigEntry;
 @Config(name = "custom-item-highlighter")
 public class CustomItemHighlighterConfig implements ConfigData {
 
+    public enum OutlineMode {
+        RECTANGLE,
+        SILHOUETTE
+    }
+
     @ConfigEntry.Gui.Tooltip
     public boolean enabled = true;
+
+    @ConfigEntry.Gui.Tooltip
+    @ConfigEntry.Gui.EnumHandler(option = ConfigEntry.Gui.EnumHandler.EnumDisplayOption.BUTTON)
+    public OutlineMode outlineMode = OutlineMode.RECTANGLE;
 
     @ConfigEntry.Gui.Tooltip
     public int highlightColor = 0x00FFEE00;
