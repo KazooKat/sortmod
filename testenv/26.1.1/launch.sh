@@ -20,6 +20,9 @@ mkdir -p run/mods
 rm -f run/mods/*.jar
 cp testenv/26.1.1/mods/*.jar run/mods/
 
+rm -rf run/customitems
+cp -r testenv/shared/customitems-26.1.1 run/customitems
+
 cat <<'EOF'
 
 Setup complete for MC 26.1.1.
@@ -27,7 +30,8 @@ Setup complete for MC 26.1.1.
 To launch:
     ./gradlew runClient
 
-World setup, then in-game:
+World setup: drop run/customitems into the world's data-pack folder (More ->
+Data Packs -> Open Pack Folder). Then in-game:
     /function customitems:give
 
 (See testenv/README.md for the full walkthrough.)
