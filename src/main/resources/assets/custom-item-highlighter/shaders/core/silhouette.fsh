@@ -9,13 +9,6 @@
 // uniform highlight color. The result is a true silhouette of the
 // item's shape that follows soft anti-aliased edges.
 
-layout(std140) uniform DynamicTransforms {
-    mat4 ModelViewMat;
-    vec4 ColorModulator;
-    vec3 ModelOffset;
-    mat4 TextureMat;
-};
-
 uniform sampler2D Sampler0;
 
 in vec2 texCoord0;
@@ -28,6 +21,5 @@ void main() {
     if (texAlpha < 0.1) {
         discard;
     }
-    fragColor = vec4(vertexColor.rgb * ColorModulator.rgb,
-                     vertexColor.a * ColorModulator.a * texAlpha);
+    fragColor = vec4(vertexColor.rgb, vertexColor.a * texAlpha);
 }

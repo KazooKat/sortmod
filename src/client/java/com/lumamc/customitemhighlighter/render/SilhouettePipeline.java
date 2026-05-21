@@ -3,6 +3,7 @@ package com.lumamc.customitemhighlighter.render;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.resources.Identifier;
@@ -13,9 +14,10 @@ import net.minecraft.resources.Identifier;
  * (so {@code blitSprite}'s emitted vertex layout is compatible) and pairs it
  * with our own {@code silhouette.fsh} that reads only the texture alpha.
  *
- * <p>The pipeline is built lazily once and held statically; the first call to
- * {@code gfx.blitSprite(PIPELINE, sprite, ...)} causes MC to compile/upload
- * the shaders.
+ * <p>The pipeline must declare {@code Projection} and {@code DynamicTransforms}
+ * uniform buffers because the vanilla vertex shader references them
+ * (ProjMat and ModelViewMat). The fragment shader itself does not use
+ * DynamicTransforms — vertexColor already carries the highlight color.
  */
 public final class SilhouettePipeline {
 
@@ -26,6 +28,8 @@ public final class SilhouettePipeline {
             .withVertexShader("core/position_tex_color")
             .withFragmentShader(Identifier.parse("custom-item-highlighter:core/silhouette"))
             .withSampler("Sampler0")
+            .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+            .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
             .build();
