@@ -24,10 +24,11 @@ public final class LoreColorExtractor {
      *
      * <p>Falls back to the first non-white color in the item's display name.
      *
-     * <p>Returns {@code [0xFFFFFF]} when no non-white colors are found.
+     * <p>Returns an empty list when no non-white colors are found, so the caller
+     * can fall back to the configured highlight color.
      */
     public static List<Integer> getColors(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) return List.of(WHITE);
+        if (stack == null || stack.isEmpty()) return List.of();
 
         ItemLore lore = stack.get(DataComponents.LORE);
         if (lore != null) {
@@ -45,7 +46,7 @@ public final class LoreColorExtractor {
         // Fallback: first color from item display name
         LinkedHashSet<Integer> nameColors = new LinkedHashSet<>();
         collectFirstNameColor(stack.getHoverName(), nameColors);
-        return nameColors.isEmpty() ? List.of(WHITE) : List.copyOf(nameColors);
+        return List.copyOf(nameColors);
     }
 
     private static void collectColorsStrippingTier(Component line, LinkedHashSet<Integer> colors) {
@@ -62,7 +63,10 @@ public final class LoreColorExtractor {
 
         int[] pos = {0};
         line.getVisualOrderText().accept((index, style, codePoint) -> {
-            int p = pos[0]++;
+            // advance by UTF-16 unit count so p stays aligned with skip[]
+            // (raw-string indices) when the line contains surrogate pairs
+            int p = pos[0];
+            pos[0] += Character.charCount(codePoint);
             if (p < skip.length && skip[p]) return true;        // part of "tier"
             if (!Character.isLetterOrDigit(codePoint)) return true; // space / symbol
             TextColor tc = style.getColor();

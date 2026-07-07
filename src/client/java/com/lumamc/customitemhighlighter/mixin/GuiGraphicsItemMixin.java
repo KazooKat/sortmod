@@ -44,6 +44,9 @@ public abstract class GuiGraphicsItemMixin {
             List<Integer> loreColors = LoreColorExtractor.getColors(stack);
             long cycleMs = Math.max(1, config.colorCycleMs);
             int n = loreColors.size();
+            if (n == 0) {
+                return alpha | (config.highlightColor & 0x00FFFFFF);
+            }
             long tAbs = System.currentTimeMillis() % ((long) cycleMs * n);
             int idx = (int) (tAbs / cycleMs);
             float lerp = (tAbs % cycleMs) / (float) cycleMs;
