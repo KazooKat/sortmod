@@ -19,3 +19,6 @@ Thumbs.db
 # Local build artifacts and downloaded test mods (not source-controlled)
 releases/
 testenv/*/mods/
+
+# Agent tooling state
+.claude-flow/

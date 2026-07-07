@@ -1,12 +1,14 @@
 {
   "required": true,
-  "minVersion": "0.8",
   "package": "com.lumamc.customitemhighlighter.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "client": [
     "GuiGraphicsItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
   }
 }

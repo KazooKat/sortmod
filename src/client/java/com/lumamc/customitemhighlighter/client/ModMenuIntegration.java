@@ -122,7 +122,7 @@ public class ModMenuIntegration implements ModMenuApi {
 
             debug.addEntry(new ActionButtonEntry(
                     Component.translatable("text.custom-item-highlighter.debug.open"),
-                    btn -> Minecraft.getInstance().setScreen(
+                    btn -> Minecraft.getInstance().gui.setScreen(
                             new LoreDebugScreen(screenHolder[0]))));
 
             debug.addEntry(new ActionButtonEntry(

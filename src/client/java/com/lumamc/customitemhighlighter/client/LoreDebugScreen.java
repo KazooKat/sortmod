@@ -36,7 +36,7 @@ public class LoreDebugScreen extends Screen {
         // Back — bottom left
         this.addRenderableWidget(Button.builder(
                 Component.translatable("text.custom-item-highlighter.debug.back"),
-                btn -> this.minecraft.setScreen(parent))
+                btn -> this.minecraft.gui.setScreen(parent))
             .bounds(this.width / 2 - 155, this.height - 28, 150, 20)
             .build());
 
