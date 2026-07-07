@@ -4,7 +4,7 @@ Per-MC-version dev clients with the universal-item-render highlight, **Inventory
 
 ## Prerequisites
 
-- JDK 21 on `PATH` (or set `JAVA_HOME`).
+- Any recent JDK on `PATH` (or set `JAVA_HOME`) — just enough to run Gradle; the Java 25 build toolchain is auto-downloaded via the foojay resolver.
 - Mods downloaded to `testenv/<mcver>/mods/`. If your checkout doesn't have them yet, run:
 
   ```bash
@@ -15,12 +15,13 @@ Per-MC-version dev clients with the universal-item-render highlight, **Inventory
 
 | MC version | Required branch | Launch script |
 |---|---|---|
+| 26.2   | `main` | `bash testenv/26.2/launch.sh` |
 | 26.1.2 | `main` | `bash testenv/26.1.2/launch.sh` |
 | 26.1.1 | `main` | `bash testenv/26.1.1/launch.sh` |
 | 26.1   | `main` | `bash testenv/26.1/launch.sh` |
 | 1.21.11 | `1.21.11` | `bash testenv/1.21.11/launch.sh` |
 
-The 26.1.x scripts mutate `gradle.properties` to swap the targeted patch version. Run `git checkout gradle.properties` to revert.
+The 26.x scripts mutate `gradle.properties` to swap the targeted MC version. Run `git checkout gradle.properties` to revert.
 
 The 1.21.11 build is a Yarn-mappings backport on its own branch. `git checkout 1.21.11` before running its launch script.
 
@@ -54,6 +55,7 @@ Per-MC-version `pack_format`:
 |---|---|---|
 | 1.21.11 | 94 | `testenv/shared/customitems-1.21.11/` |
 | 26.1, 26.1.1, 26.1.2 | 101 | `testenv/shared/customitems-{ver}/` |
+| 26.2 | 107 | `testenv/shared/customitems-26.2/` |
 
 ## Test items
 
@@ -73,7 +75,7 @@ Mirrors the real Luma MC item style (enchantments at top, description in the mid
 
 ## What to verify
 
-- **Vanilla inventory (E)**: every item except the stick gets a colored backdrop drawn behind it (and behind the count number).
+- **Vanilla inventory (E)**: every item except the stick gets a colored border frame around its slot (drawn behind the item sprite and count number).
 - **Hotbar**: same items in slots 1–7 of the hotbar are highlighted on the HUD.
 - **Inventory HUD+**: open with its keybind (default `i`); highlights should appear there too.
 - **MiniHUD inventory preview**: place a chest, put a custom item in it, look at the chest — preview opens and items are highlighted.
@@ -81,7 +83,7 @@ Mirrors the real Luma MC item style (enchantments at top, description in the mid
 
 ## Notes / known limitations
 
-- The highlight is a colored backdrop sized `(16 + 2·borderThickness)` pixels behind each item. It's not a true GPU-silhouette outline — see `CLAUDE.md` for why.
+- The highlight is a hollow 4-rectangle border, `borderThickness` px thick, inset inside the 16×16 slot area and drawn behind the item. It's not a true GPU-silhouette outline — see `CLAUDE.md` for why.
 - Mod Menu auto-detected configs for Inventory HUD+, MiniHUD, Tweakeroo, malilib — open the Mod Menu mod list (key `M` by default if Mod Menu is installed; this dev env doesn't ship Mod Menu by default but `cloth-config` ships its own keybind).
 - Tweakeroo's inventory preview is **off by default**; toggle `tweakInventoryPreview` in its config first.
 - MiniHUD shows infoLines by default — open its config screen via the malilib master hotkey (default `H`) to toggle features.
