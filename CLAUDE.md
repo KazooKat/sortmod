@@ -1,18 +1,22 @@
 # CLAUDE.md — Custom Item Highlighter
 
-Client-side Fabric mod for Minecraft 1.21.11. Highlights custom Luma MC server items with a semi-transparent yellow overlay whenever a container GUI is open.
+Client-side Fabric mod for Minecraft 26.2. Highlights custom Luma MC server items with a colored, animated border wherever item stacks are drawn through the GUI item pipeline — container GUIs, the hotbar, and other mods' HUDs (Inventory HUD+, MiniHUD, Tweakeroo).
+
+26.x development happens on `main`. The legacy 1.21.11 build (Yarn backport) lives on branch `1.21.11` — see the version-context section at the bottom.
 
 ---
 
 ## Build Commands
 
 ```bash
-./gradlew build          # produces build/libs/custom-item-highlighter-1.0.0.jar
+./gradlew build          # produces build/libs/custom-item-highlighter-mc26.2-1.2.1.jar
 ./gradlew runClient      # launches dev Minecraft client
 ./gradlew clean build    # full clean rebuild
 ```
 
-Build output: `build/libs/custom-item-highlighter-1.0.0.jar` (~991 KB, Cloth Config bundled inside)
+Build output: `build/libs/custom-item-highlighter-mc<minecraft_version>-<mod_version>.jar` — currently `custom-item-highlighter-mc26.2-1.2.1.jar` (~1 MB / 991 KiB, Cloth Config bundled inside). `withSourcesJar()` also emits a `-sources.jar`.
+
+The first build auto-downloads a JDK: the foojay toolchain resolver (declared in `settings.gradle`) fetches Eclipse Adoptium/Temurin 25 into `~/.gradle/jdks/`, so you only need a JDK new enough to run Gradle itself.
 
 ---
 
@@ -20,15 +24,17 @@ Build output: `build/libs/custom-item-highlighter-1.0.0.jar` (~991 KB, Cloth Con
 
 | Thing | Version |
 |---|---|
-| Minecraft | 1.21.11 |
-| Yarn mappings | 1.21.11+build.4 |
-| Fabric Loader | 0.18.6 |
-| Fabric Loom | 1.16-SNAPSHOT |
-| Gradle | 9.4.1 |
-| Java | 21 (compile target) / 23 (runtime) |
-| Fabric API | 0.141.3+1.21.11 |
-| Mod Menu | 17.0.0 |
-| Cloth Config | 21.11.153 |
+| Minecraft | 26.2 (date-based versioning; unobfuscated, Mojang names) |
+| Mappings | none — no `mappings {}` line in build.gradle; Yarn ended at 1.21.11 |
+| Fabric Loader | 0.19.3 |
+| Fabric Loom | 1.17.13 (plugin id `net.fabricmc.fabric-loom`) |
+| Gradle | 9.6.1 (wrapper) |
+| Java | 25 toolchain (auto-provisioned via foojay resolver → Adoptium 25) |
+| Fabric API | 0.154.2+26.2 |
+| Mod Menu | 20.0.0-beta.4 |
+| Cloth Config | 26.2.155 |
+
+All versions live in `gradle.properties`. `fabric.mod.json` depends: `fabricloader >=0.19.3`, `minecraft ~26.2`, `java >=25`, `fabric-api *`; `modmenu` is only in `suggests`.
 
 > **Cloth Config is bundled** via `include()` in build.gradle — players do not need it installed separately.
 > **Mod Menu is not bundled** — it is optional; the mod works without it.
@@ -42,107 +48,159 @@ src/
 ├── main/resources/
 │   ├── fabric.mod.json                                    # mod metadata, entrypoints, mixin config ref
 │   ├── custom-item-highlighter.client.mixins.json        # mixin config — "client" array, defaultRequire=1
-│   └── assets/custom-item-highlighter/lang/en_us.json   # AutoConfig i18n keys
+│   └── assets/custom-item-highlighter/lang/en_us.json   # AutoConfig i18n keys + debug-UI keys
 └── client/java/com/lumamc/customitemhighlighter/
     ├── client/
     │   ├── CustomItemHighlighterClient.java   # ClientModInitializer — registers AutoConfig
-    │   └── ModMenuIntegration.java            # ModMenuApi — exposes config screen
+    │   ├── ModMenuIntegration.java            # ModMenuApi — hand-built Cloth Config screen (incl. Debug category)
+    │   └── LoreDebugScreen.java               # scrollable inventory-lore dump + clipboard copy
     ├── config/
     │   └── CustomItemHighlighterConfig.java   # Cloth Config AutoConfig data class
     ├── mixin/
-    │   └── HandledScreenMixin.java            # injects into HandledScreen.drawSlot
+    │   └── GuiGraphicsItemMixin.java          # injects into GuiGraphicsExtractor#item
     └── util/
-        └── CustomItemDetector.java            # item detection logic
+        ├── CustomItemDetector.java            # item detection logic
+        └── LoreColorExtractor.java            # tier-line / display-name color extraction
 ```
 
 There is **no `src/main/java/`** — this is a pure client mod and all code lives in `src/client/java/`.
-`splitEnvironmentSourceSets()` is enabled in `build.gradle`; the `client` source set maps to `src/client/java/`.
+`splitEnvironmentSourceSets()` is enabled in `build.gradle`; the `client` source set maps to `src/client/java/`. Both source sets are registered under the Loom mod id `sortmod` in the `loom { mods { ... } }` block.
+
+Other top-level dirs: `testenv/` (per-MC-version manual test environments — see below), `releases/` (shipped jars per MC version), `docs/superpowers/` (historical design docs, written in Yarn-era names — do not copy API names from them).
 
 ---
 
 ## How It Works
 
 ### Item Detection (`CustomItemDetector.java`)
-An item is flagged as "custom" if any enabled detection method matches:
+An item is flagged as "custom" if any enabled detection method matches (empty stacks and `enabled=false` short-circuit to false):
 
 | Method | Component checked | Config field |
 |---|---|---|
-| Custom name | `DataComponentTypes.CUSTOM_NAME` | `detectByCustomName` |
-| Plugin data | `DataComponentTypes.CUSTOM_DATA` | `detectByCustomData` |
+| Custom name | `DataComponents.CUSTOM_NAME` | `detectByCustomName` |
+| Plugin data | `DataComponents.CUSTOM_DATA` | `detectByCustomData` |
 
-Both checks use Minecraft 1.20.5+ **DataComponent API** (`net.minecraft.component.*`).
-- `CUSTOM_NAME` — non-null means a server plugin (or anvil rename) set a custom `Text` display name
-- `CUSTOM_DATA` — non-null and non-empty `NbtComponent` means a server plugin stored arbitrary NBT
+Both checks use the **DataComponent API**, which under Mojang mappings lives in `net.minecraft.core.component.DataComponents`.
+- `CUSTOM_NAME` — non-null means a server plugin (or anvil rename) set a custom `Component` display name
+- `CUSTOM_DATA` — non-null and non-empty `CustomData` means a server plugin stored arbitrary NBT
 
-### Rendering (`HandledScreenMixin.java`)
-- Target: `net.minecraft.client.gui.screen.ingame.HandledScreen`
-- Method: `drawSlot(DrawContext, Slot)` — injected at `@At("RETURN")`
-- Drawing at RETURN means the overlay renders **on top of** the item sprite, count, and cooldown
-- Color is read from `CustomItemHighlighterConfig.highlightColor` (ARGB int, default `0x60FFEE00`)
-- `@Shadow protected int x` / `@Shadow protected int y` — `HandledScreen`'s own fields for the screen's top-left corner; slot absolute position is `this.x + slot.x`, `this.y + slot.y`
+### Rendering (`GuiGraphicsItemMixin.java`)
+- Target class: `net.minecraft.client.gui.GuiGraphicsExtractor`
+- Target method (full descriptor, required): `item(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;III)V`, injected at `@At("HEAD")`
+- That method is the **single funnel for all GUI item rendering**: the public overloads `item(ItemStack,II)`, `item(ItemStack,III)`, `item(LivingEntity,ItemStack,III)` (the last passing `entity.level()`) and both `fakeItem(...)` overloads all delegate into it. One injection therefore covers vanilla inventories, the hotbar, and any mod HUD that renders stacks.
+- HEAD injection means the border is drawn **before** (i.e. behind) the item sprite, count, and cooldown.
+- The border is a **hollow 4-rectangle frame** (four `gfx.fill(...)` calls: top/bottom/left/right) inset inside the 16×16 slot area, `borderThickness` px thick. It is plain axis-aligned fills — not a GPU silhouette/outline of the item model (that's the "known limitation" `testenv/README.md` refers to).
+- Final ARGB = alpha byte from `borderAlpha` (0–100% → 0–255, shifted into bits 24–31) OR'd with an RGB from the color logic below (always masked `& 0x00FFFFFF`).
+
+### Color Selection (`LoreColorExtractor.java` + mixin)
+When `loreColorHighlight` is on:
+1. If the **second-to-last lore line** contains "tier" (case-insensitive): strip every "tier" occurrence, skip non-alphanumeric codepoints, and collect the **distinct non-white** colors of the remaining characters, in first-seen order.
+2. Fallback: the first non-white color in the item's display name.
+3. Final fallback: `getColors` returns an **empty list**, and the mixin falls back to the static `highlightColor`.
+
+The mixin animates multi-color results: each color is shown for `colorCycleMs` ms, with a linear RGB lerp (`lerpRgb`) into the next color, wrapping around. A single color renders statically. When `loreColorHighlight` is off, the static `highlightColor` is used.
 
 ### Config (`CustomItemHighlighterConfig.java`)
-Cloth Config AutoConfig. Fields:
+Cloth Config AutoConfig (`@Config(name = "custom-item-highlighter")`, Gson serializer). Fields:
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `enabled` | boolean | `true` | Master toggle |
-| `highlightColor` | int (ARGB) | `0x60FFEE00` | Overlay color; `@ColorPicker(allowAlpha=true)` |
+| `borderThickness` | int, `@BoundedDiscrete(1–16)` | `2` | Border thickness in px |
+| `highlightColor` | int (**RGB only**) | `0xFFEE00` | Static border color; alpha intentionally masked off |
+| `borderAlpha` | int, `@BoundedDiscrete(0–100)` | `38` | Border opacity in % — the only source of alpha |
+| `loreColorHighlight` | boolean | `true` | Use lore/tier colors instead of `highlightColor` |
+| `colorCycleMs` | int, `@BoundedDiscrete(100–10000)` | `1000` | ms per color when cycling multiple lore colors |
 | `detectByCustomName` | boolean | `true` | Check CUSTOM_NAME component |
 | `detectByCustomData` | boolean | `true` | Check CUSTOM_DATA component |
 
 Config file location: `.minecraft/config/custom-item-highlighter.json`
 Accessed at runtime via: `AutoConfig.getConfigHolder(CustomItemHighlighterConfig.class).getConfig()`
 
+### Debug Tooling (`LoreDebugScreen.java` + `ModMenuIntegration.java`)
+`ModMenuIntegration` builds the config screen **manually** with Cloth's `ConfigBuilder` (categories: General, Color, Detection, Debug) instead of using the AutoConfig-generated screen — precisely so the **Debug** category can host two custom `ActionButtonEntry` rows (a value-less `AbstractConfigListEntry<Void>` wrapping a `Button`):
+- **Open Lore Debug** — opens `LoreDebugScreen`, a scrollable `ObjectSelectionList` dumping every non-empty player-inventory stack: name, each lore line's text, and its distinct colors as `#RRGGBB`.
+- **Copy to Clipboard** — copies the same dump via `Minecraft.getInstance().keyboardHandler.setClipboard(...)` without opening the screen.
+
 ---
 
 ## Important Gotchas
 
-1. **`splitEnvironmentSourceSets()` is required** — any attempt to reference client-only classes (e.g. `HandledScreen`, `DrawContext`) from `src/main/java/` will fail to compile.
+1. **`splitEnvironmentSourceSets()` is required** — any attempt to reference client-only classes (e.g. `GuiGraphicsExtractor`, `Screen`) from `src/main/java/` will fail to compile.
 
-2. **`DataComponentTypes` is in `net.minecraft.component`** — NOT `net.minecraft.item`. This is a common wrong import.
+2. **The mixin target is a PRIVATE method.** `GuiGraphicsExtractor#item(LivingEntity, Level, ItemStack, int, int, int)` is private (verified in every locally cached 26.x jar — 26.1 through 26.2); only the delegating overloads (`item(ItemStack,II)`, `item(ItemStack,III)`, `item(LivingEntity,ItemStack,III)`, `fakeItem(...)`) are public. That is fine — **mixins may target private methods**, and the descriptor has been stable across 26.x. Do not "fix" the target to a public overload; you would lose coverage of the other delegation paths.
 
-3. **`NbtComponent.isEmpty()`** — always check both `!= null` AND `!isEmpty()` for CUSTOM_DATA. A present-but-empty compound is not a custom item.
+3. **`Minecraft.setScreen(Screen)` was REMOVED in 26.2.** Screen navigation is now `Minecraft.getInstance().gui.setScreen(screen)`; `Gui` also has a `screen()` getter, and `Screen.onClose()` routes through `gui.setScreen(null)`. (`Minecraft.setScreenAndShow(Screen)` exists, but `gui.setScreen` is the standard path — it's what this mod and vanilla use.)
 
-4. **`@ColorPicker(allowAlpha = true)` is required** — without `allowAlpha`, Cloth Config strips the alpha byte and the overlay becomes opaque, covering items entirely.
+4. **Render-state-extraction era**: screens and widgets override `extractRenderState(GuiGraphicsExtractor, mouseX, mouseY, delta)` rather than `render(...)`; list entries override `extractContent(...)`. Actual drawing happens later in `GuiRenderer`/`GuiRenderState`. Getting a state element's setup wrong crashes in `GuiRenderer.prepare`, not in your own stack frame (see `run/crash-reports/` for an example).
 
-5. **AutoConfig tooltip lang key format**: `text.autoconfig.custom-item-highlighter.option.<fieldName>.@Tooltip` — the `@Tooltip` suffix is literal.
+5. **`DataComponents` is in `net.minecraft.core.component`** — under Mojang mappings. The Yarn-era `net.minecraft.component.DataComponentTypes` no longer exists on `main`; only the `1.21.11` branch uses it.
 
-6. **Cloth Config API**: Use `AutoConfigClient.getConfigScreen(...)` (not the deprecated `AutoConfig.getConfigScreen(...)`). The import is `me.shedaniel.autoconfig.AutoConfigClient`.
+6. **`CustomData.isEmpty()`** — always check both `!= null` AND `!isEmpty()` for CUSTOM_DATA. A present-but-empty compound is not a custom item.
 
-7. **Mixin `"client"` array vs `"mixins"` array**: The mixin config uses the `"client"` array because `HandledScreen` is a client-only class. Using `"mixins"` would attempt to load it on server environments and crash.
+7. **`highlightColor` is RGB-only by design.** The Cloth color field is created without alpha, and both the save consumer and the mixin mask `& 0x00FFFFFF`. Opacity comes exclusively from `borderAlpha`. (This inverts the old 1.21.x `allowAlpha=true` gotcha — do not reintroduce an alpha byte here.)
 
-8. **Mod Menu entrypoint**: The entrypoint key is `"modmenu"` in `fabric.mod.json`. `ModMenuIntegration` implements `com.terraformersmc.modmenu.api.ModMenuApi`.
+8. **`highlightColor` is the fallback even with `loreColorHighlight` on.** `LoreColorExtractor.getColors()` returns an empty list when it finds no non-white lore/name color, and the mixin then falls back to the static `highlightColor` (fixed in 1.2.1 — older builds silently rendered a white border here because `getColors` returned `[0xFFFFFF]` and the fallback branch was dead). Keep this contract: an empty list is the "use `highlightColor`" signal.
 
-9. **`drawSlot` signature in 1.21.11**: The method is `drawSlot(DrawContext, Slot, int mouseX, int mouseY)` — two extra `int` parameters were added compared to earlier 1.21.x versions. The mixin inject method **must** include them or Mixin will throw `InvalidInjectionException` on launch with exit code 1.
+9. **Lang key formats**: AutoConfig option keys are `text.autoconfig.custom-item-highlighter.option.<fieldName>` with a literal `.@Tooltip` suffix for tooltips. The debug UI uses plain `text.custom-item-highlighter.debug.*` keys (not under `autoconfig`).
+
+10. **The ModMenu screen is hand-built** — `ModMenuIntegration` uses `ConfigBuilder` directly, NOT `AutoConfig.getConfigScreen(...)`. Consequence: a new config field does not appear in the ModMenu screen until you add an entry for it there (see "Adding New Detection Methods"). Entrypoint key in `fabric.mod.json` is `"modmenu"`; the class implements `com.terraformersmc.modmenu.api.ModMenuApi`.
+
+11. **Mixin config**: uses the `"client"` array (never `"mixins"` — `GuiGraphicsExtractor` is client-only and would crash a server). `compatibilityLevel` is `JAVA_25`, matching the official 26.2 fabric-example-mod template (which also drops `minVersion` and sets `"overwrites": {"requireAnnotations": true}` — we mirror all three). `defaultRequire=1` means a failed injection crashes at launch instead of silently doing nothing.
+
+12. **Stale dev config leftovers**: `run/config/custom-item-highlighter.json` may contain fields from older experimental builds (`outlineMode`, `outlineSharpness`, `scaleToBlockModel`, `clipToSlot`). Gson ignores unknown fields on load; the config class defines what actually exists.
 
 ---
 
 ## Dependencies (Maven coords)
 
 ```groovy
-// build.gradle
-modImplementation "net.fabricmc.fabric-api:fabric-api:0.141.3+1.21.11"
-modImplementation "com.terraformersmc:modmenu:17.0.0"
-modApi("me.shedaniel.cloth:cloth-config-fabric:21.11.153") { exclude group: "net.fabricmc.fabric-api" }
-include("me.shedaniel.cloth:cloth-config-fabric:21.11.153") { exclude group: "net.fabricmc.fabric-api" }
+// build.gradle — versions interpolated from gradle.properties
+minecraft "com.mojang:minecraft:26.2"       // no mappings dependency — 26.x ships unobfuscated
+implementation "net.fabricmc:fabric-loader:0.19.3"
+implementation "net.fabricmc.fabric-api:fabric-api:0.154.2+26.2"
+implementation "com.terraformersmc:modmenu:20.0.0-beta.4"
+implementation("me.shedaniel.cloth:cloth-config-fabric:26.2.155") { exclude group: "net.fabricmc.fabric-api" }
+include("me.shedaniel.cloth:cloth-config-fabric:26.2.155") { exclude group: "net.fabricmc.fabric-api" }
 ```
+
+Note these are plain `implementation` (not the Yarn-era `modImplementation`/`modApi`) — nothing needs remapping anymore.
 
 Maven repos needed:
 - `https://maven.shedaniel.me/` (Cloth Config)
 - `https://maven.terraformersmc.com/releases/` (Mod Menu)
+- `https://maven.fabricmc.net/` (Loom — declared in `settings.gradle` `pluginManagement`)
 
 ---
 
 ## Adding New Detection Methods
 
-To add a new way to identify custom items, edit `CustomItemDetector.java`:
+To add a new way to identify custom items:
 1. Add a `boolean` field to `CustomItemHighlighterConfig` with `@ConfigEntry.Gui.Tooltip`
-2. Add the corresponding lang keys to `en_us.json` (follow the existing `@Tooltip` key pattern)
+2. Add the corresponding lang keys to `en_us.json` (follow the existing `.@Tooltip` key pattern)
 3. Add the check in `CustomItemDetector.isCustomItem()` gated on the new config field
+4. Add a `startBooleanToggle` entry for it in `ModMenuIntegration` (Detection category) — the screen is hand-built, so nothing appears automatically
 
 ---
 
-## 1.21.11 Context
+## Test Environments
 
-1.21.11 (released Dec 9, 2025) is the **final obfuscated Minecraft version** and the **final version with Yarn mappings**. Versions after this use Mojang mappings and unobfuscated bytecode. The Fabric Loom plugin ID remains `fabric-loom` (not `fabric-loom-remap`) for this version.
+`testenv/` holds per-MC-version manual test setups (26.2, 26.1.2, 26.1.1, 26.1 on `main`; 1.21.11 on its branch). Each `testenv/<ver>/launch.sh` stages companion mods (Inventory HUD+, MiniHUD, Tweakeroo, malilib) into `run/mods/` and — for 26.x — **mutates `gradle.properties`** to retarget the MC version (`git checkout gradle.properties` to revert). A `customitems` datapack gives a curated inventory covering every code path, including a stick as negative control.
+
+Datapack `pack_format` per version (`pack.mcmeta` now uses `min_format`/`max_format` arrays):
+
+| MC version | pack_format |
+|---|---|
+| 1.21.11 | 94 |
+| 26.1 / 26.1.1 / 26.1.2 | 101 |
+| 26.2 | 107 |
+
+Full walkthrough, mod list, and per-item expectations: `testenv/README.md`.
+
+---
+
+## 26.x / 1.21.11 Version Context
+
+1.21.11 (released Dec 9, 2025) is the **final obfuscated Minecraft version** and the **final version with Yarn mappings**. Starting with 26.1, Minecraft uses date-based version numbers and ships unobfuscated with Mojang's own names, so there is no mappings step at all — Loom's plugin id on `main` is `net.fabricmc.fabric-loom` (the old `fabric-loom` id belongs to the Yarn era).
+
+The 1.21.11 build of this mod is a Yarn-mappings backport maintained on branch `1.21.11` (Yarn-era names: `MinecraftClient`, `HandledScreen`, `DrawContext`, `net.minecraft.component.DataComponentTypes`, ...). Everything in this document describes `main` (26.2); do not port API names across branches in either direction.
