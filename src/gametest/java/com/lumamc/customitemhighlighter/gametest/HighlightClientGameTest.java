@@ -114,10 +114,14 @@ public class HighlightClientGameTest implements FabricClientGameTest {
     // ── Container screen ─────────────────────────────────────────────────────
 
     private static void checkInventoryScreen(ClientGameTestContext context) {
-        context.getInput().setCursorPos(0, 0); // keep the hovered-slot overlay off the sampled slots
         context.getInput().pressKey(options -> options.keyInventory);
         context.waitFor(mc -> mc.gui.screen() instanceof AbstractContainerScreen);
         context.waitTicks(5);
+        // A hovered slot gets an overlay that would change the sampled pixels. Park the cursor
+        // right before the screenshot: the real OS cursor still feeds events into the window,
+        // so parking it any earlier leaves time for it to wander back over a slot.
+        context.getInput().setCursorPos(0, 0);
+        context.waitTick();
 
         Shot shot = Shot.take(context, "cih-inventory");
         // Survival inventory is 176x166, centered; hotbar row slots sit at (8 + slot*18, 142).
