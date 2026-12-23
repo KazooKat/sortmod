@@ -29,6 +29,17 @@ loom {
     }
 }
 
+// Client game tests live in src/gametest (own source set + fabric.mod.json), so none of
+// it ends up in the release jar. Run with: ./gradlew runClientGameTest
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'custom-item-highlighter-test'
+        enableGameTests = false        // no server-side game tests: this is a client-only mod
+        enableClientGameTests = true
+    }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"

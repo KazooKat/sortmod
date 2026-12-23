@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "custom-item-highlighter-test",
+  "version": "1.0.0",
+  "name": "Custom Item Highlighter - game tests",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "com.lumamc.customitemhighlighter.gametest.HighlightClientGameTest"
+    ]
+  }
+}
