@@ -159,12 +159,11 @@ public class ModMenuIntegration implements ModMenuApi {
 
         @Override
         public void extractRenderState(GuiGraphicsExtractor guiGraphics, int index, int y, int x,
-                                       int entryWidth, int entryHeight,
-                                       int mouseX, int mouseY, boolean hovered, float tickDelta) {
+                                       int entryWidth, int entryHeight, boolean hovered) {
             button.setX(x + entryWidth / 2 - 75);
             button.setY(y);
             button.setWidth(Math.min(150, entryWidth - 20));
-            button.extractRenderState(guiGraphics, mouseX, mouseY, tickDelta);
+            button.extractRenderState(guiGraphics);
         }
     }
 }

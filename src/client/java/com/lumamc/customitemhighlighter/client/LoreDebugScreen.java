@@ -50,8 +50,8 @@ public class LoreDebugScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
         guiGraphics.centeredText(this.font, this.title, this.width / 2, 12, 0xFFFFFF);
     }
 
@@ -131,8 +131,7 @@ public class LoreDebugScreen extends Screen {
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY,
-                                       boolean focused, float partialTick) {
+            public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovered) {
                 guiGraphics.text(
                         Minecraft.getInstance().font,
                         text, getX() + 4, getY() + 1, 0xFFFFFF);
