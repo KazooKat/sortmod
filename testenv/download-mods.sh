@@ -17,6 +17,12 @@ fetch() {
     fi
 }
 
+# --- 26.4.1 ---
+fetch 26.4.1/mods/inventoryhud.fabric.26.4-3.4.38.jar    https://cdn.modrinth.com/data/Kp2uclYl/versions/yD0PuO8r/inventoryhud.fabric.26.4-3.4.38.jar
+fetch 26.4.1/mods/minihud-fabric-26.4.1-0.42.1.jar       https://cdn.modrinth.com/data/UMxybHE8/versions/4GFB5dNX/minihud-fabric-26.4.1-0.42.1.jar
+fetch 26.4.1/mods/tweakeroo-fabric-26.4.1-0.31.2.jar     https://cdn.modrinth.com/data/t5wuYk45/versions/LLXaatVp/tweakeroo-fabric-26.4.1-0.31.2.jar
+fetch 26.4.1/mods/malilib-fabric-26.4.1-0.31.1.jar       https://cdn.modrinth.com/data/GcWjdA9I/versions/yh6oUbFh/malilib-fabric-26.4.1-0.31.1.jar
+
 # --- 26.2 ---
 fetch 26.2/mods/inventoryhud.fabric.26.2-3.4.32.jar      https://cdn.modrinth.com/data/Kp2uclYl/versions/DLi7SKIi/inventoryhud.fabric.26.2-3.4.32.jar
 fetch 26.2/mods/minihud-fabric-26.2-0.40.3.jar           https://cdn.modrinth.com/data/UMxybHE8/versions/H9yCf351/minihud-fabric-26.2-0.40.3.jar

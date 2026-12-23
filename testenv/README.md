@@ -15,6 +15,7 @@ Per-MC-version dev clients with the universal-item-render highlight, **Inventory
 
 | MC version | Required branch | Launch script |
 |---|---|---|
+| 26.4.1 | `main` | `bash testenv/26.4.1/launch.sh` |
 | 26.2   | `main` | `bash testenv/26.2/launch.sh` |
 | 26.1.2 | `main` | `bash testenv/26.1.2/launch.sh` |
 | 26.1.1 | `main` | `bash testenv/26.1.1/launch.sh` |
@@ -22,6 +23,8 @@ Per-MC-version dev clients with the universal-item-render highlight, **Inventory
 | 1.21.11 | `1.21.11` | `bash testenv/1.21.11/launch.sh` |
 
 The 26.x scripts mutate `gradle.properties` to swap the targeted MC version. Run `git checkout gradle.properties` to revert.
+
+> **Only the newest 26.x row is expected to build on `main`.** The scripts pin just `minecraft_version` and `fabric_version`; they do not swap Loader, Loom, Cloth Config or Mod Menu, and `main`'s sources use the current version's GUI API (26.2 removed `Minecraft.setScreen`, 26.4 changed the `extractRenderState`/`extractContent` signatures). To test an older version, use the jar from its GitHub release instead.
 
 The 1.21.11 build is a Yarn-mappings backport on its own branch. `git checkout 1.21.11` before running its launch script.
 
@@ -56,6 +59,7 @@ Per-MC-version `pack_format`:
 | 1.21.11 | 94 | `testenv/shared/customitems-1.21.11/` |
 | 26.1, 26.1.1, 26.1.2 | 101 | `testenv/shared/customitems-{ver}/` |
 | 26.2 | 107 | `testenv/shared/customitems-26.2/` |
+| 26.4.1 | 129 | `testenv/shared/customitems-26.4.1/` |
 
 ## Test items
 
