@@ -17,6 +17,9 @@ import java.util.List;
 
 public class LoreDebugScreen extends Screen {
 
+    /** Opaque white. Text colors are ARGB: an alpha byte of 0 makes the text draw call a no-op. */
+    private static final int TEXT_COLOR = 0xFFFFFFFF;
+
     private final Screen parent;
 
     public LoreDebugScreen(Screen parent) {
@@ -52,7 +55,7 @@ public class LoreDebugScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.extractRenderState(guiGraphics);
-        guiGraphics.centeredText(this.font, this.title, this.width / 2, 12, 0xFFFFFF);
+        guiGraphics.centeredText(this.font, this.title, this.width / 2, 12, TEXT_COLOR);
     }
 
     /**
@@ -134,7 +137,7 @@ public class LoreDebugScreen extends Screen {
             public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovered) {
                 guiGraphics.text(
                         Minecraft.getInstance().font,
-                        text, getX() + 4, getY() + 1, 0xFFFFFF);
+                        text, getX() + 4, getY() + 1, TEXT_COLOR);
             }
 
             @Override
